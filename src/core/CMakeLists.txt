@@ -75,8 +75,7 @@ set(HEADER_FILES_CORE
 	component/animation.h
 	component/animation_set.h
 	component/bounds.h
-	component/camera_general.h
-	component/camera_perspective.h
+	component/camera.h
 	component/light_directional.h
 	component/light_disc.h
 	component/light_general.h

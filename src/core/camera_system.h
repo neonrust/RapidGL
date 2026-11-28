@@ -26,8 +26,6 @@ public:
 private:
 	// void updateExposure(entt::entity cam_ent, component::CameraGeneral cam_general);
 
-	size_t hash(const component::CameraGeneral &g, const component::CameraPerspective &p, const component::Transform &t) const;
-
 	void _camera_removed(entt::registry &, entt::entity cam_ent);
 
 private:

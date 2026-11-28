@@ -4,8 +4,7 @@
 #include "hash_vec2.h" // IWYU pragma: keep
 #include "hash_mat4.h" // IWYU pragma: keep
 
-#include "component/camera_general.h"
-#include "component/camera_perspective.h"
+#include "component/camera.h"
 #include "component/transform.h"
 
 #include <entt/entity/registry.hpp>
@@ -23,42 +22,53 @@ void CameraSystem::register_subscriptions(entt::registry &entities)
 	entities.on_destroy< component::CameraGeneral>().connect<&CameraSystem::_camera_removed>(this);
 }
 
-static Frustum makeFrustum(const component::CameraGeneral &cam_general, const component::CameraPerspective &cam_persp, const component::Transform &transform);
+static Frustum makeFrustum(const component::Transform &transform, const component::CameraPerspective &persp, const component::CameraViewport &viewport);
+static glm::mat4 inverseRigid(const component::Transform &t);
+static glm::mat4 makeProjection(const component::CameraPerspective &persp, const component::CameraViewport &viewport);
 
 void CameraSystem::update(entt::registry &entities, std::chrono::nanoseconds)
 {
 	// TODO: add support for ortho cameras
 
-	auto cameras = entities.view<component::CameraGeneral, component::CameraPerspective, component::Transform>();
+	const auto cameras = entities.view<component::CameraGeneral, component::Transform, component::CameraPerspective, component::CameraViewport>();
 
-	for(const auto &[cam_ent, cam_general, cam_persp, transform]: cameras.each())
+	for(const auto &[entity_id, general, transform, perspective, viewport]: cameras.each())
 	{
-		size_t prev_hash { 0 };
-		auto found = _hashes.find(cam_ent);
-		if(found != _hashes.end())
-			prev_hash = found->second;
+		component::CameraMatrices mat;
+		mat.view = inverseRigid(transform);
+		mat.projection = makeProjection(perspective, viewport);
 
-		size_t curr_hash = hash(cam_general, cam_persp, transform);
+		mat.view_projection = mat.projection * mat.view;
 
-		if(curr_hash != prev_hash)
-		{
-			auto frustum = makeFrustum(cam_general, cam_persp, transform);
-			entities.replace<component::CameraFrustum>(cam_ent, frustum);
+		mat.inv_view = glm::inverse(mat.view);
+		mat.inv_projection = glm::inverse(mat.projection);
+		mat.inv_view_projection = glm::inverse(mat.view_projection);
+		entities.replace<component::CameraMatrices>(entity_id, mat);
 
-			found->second = curr_hash;
-		}
-
-		// updateExposure(cam_ent, cam_general);
+		auto frustum = makeFrustum(transform, perspective, viewport);
+		entities.replace<component::CameraFrustum>(entity_id, frustum);
 	}
 }
 
-static Frustum makeFrustum(const component::CameraGeneral &cam_general, const component::CameraPerspective &cam_persp, const component::Transform &transform)
+static glm::mat4 inverseRigid(const component::Transform &t)
+{
+	const auto R = glm::mat4_cast(t.orientation());
+	const auto T = glm::translate(glm::mat4(1), -t.position());
+
+	return R * T;
+}
+
+static glm::mat4 makeProjection(const component::CameraPerspective &persp, const component::CameraViewport &viewport)
+{
+	return glm::perspectiveFov(persp.vertical_fov, float(viewport.size.x), float(viewport.size.u), persp.near, persp.far);
+}
+
+static Frustum makeFrustum(const component::Transform &transform, const component::CameraPerspective &persp, const component::CameraViewport &viewport)
 {
 	// calculate view frustum
 	component::CameraFrustum frustum;
 
-	float fov_rad = glm::radians(cam_persp.vertical_fov);
-	const auto proj = glm::perspective(fov_rad, cam_general.aspect(), cam_persp.near, cam_persp.far);
+	const auto proj = glm::perspective(persp.vertical_fov, viewport.aspect(), persp.near, persp.far);
 	const auto R = glm::mat4_cast(transform.orientation());
 	const auto T = glm::translate(glm::mat4(1), -transform.position());
 	const auto view = R * T;
@@ -68,26 +78,26 @@ static Frustum makeFrustum(const component::CameraGeneral &cam_general, const co
 	return frustum;
 }
 
-size_t CameraSystem::hash(const component::CameraGeneral &g, const component::CameraPerspective &p, const component::Transform &t) const
+// size_t hash(const component::CameraGeneral &g, const component::CameraPerspective &p, const component::Transform &t) const
+// {
+// 	size_t h { 0 };
+
+// 	h = hash_combine(h, g.brightness);
+// 	h = hash_combine(h, g.view_size);
+
+// 	h = hash_combine(h, p.vertical_fov);
+// 	h = hash_combine(h, p.far);
+// 	h = hash_combine(h, p.near);
+// 	h = hash_combine(h, p.focal_length);
+
+// 	h = hash_combine(h, t.transform());
+
+// 	return h;
+// }
+
+void CameraSystem::_camera_removed(entt::registry &, entt::entity entity_id)
 {
-	size_t h { 0 };
-
-	h = hash_combine(h, g.brightness);
-	h = hash_combine(h, g.view_size);
-
-	h = hash_combine(h, p.vertical_fov);
-	h = hash_combine(h, p.far);
-	h = hash_combine(h, p.near);
-	h = hash_combine(h, p.focal_length);
-
-	h = hash_combine(h, t.transform());
-
-	return h;
-}
-
-void CameraSystem::_camera_removed(entt::registry &, entt::entity cam_ent)
-{
-	_hashes.erase(cam_ent);
+	_hashes.erase(entity_id);
 }
 
 
