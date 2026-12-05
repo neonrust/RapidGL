@@ -11,6 +11,7 @@
 #include "log.h"
 #include "postprocess.h"
 #include "scene_loader.h"
+#include "system/free_fly_controls.h"
 #include "util.h"
 #include "gui/gui.h"   // IWYU pragma: keep
 
@@ -21,7 +22,7 @@
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/random.hpp>
-#include "crawler_controller.h"
+//#include "crawler_controller.h"
 #include "formatters_glm.h"   // IWYU pragma: keep
 #include "formatters_entt.h"  // IWYU pragma: keep
 
@@ -81,8 +82,8 @@ glm::mat3 make_common_space_from_direction(const glm::vec3 &direction)
 using namespace RGL;
 
 ZigApp::ZigApp() :
-	_light_mgr(entities()),
-	_scene(entities(), _light_mgr),
+	_light_mgr(_world.entities()),
+	_scene(_world.entities(), _light_mgr),
 	_shadow_atlas(8192, _light_mgr),
 	m_cluster_aabb_ssbo("cluster-aabb"sv),
 	m_cluster_discovery_ssbo("cluster-discovery"sv),
@@ -92,8 +93,8 @@ ZigApp::ZigApp() :
 	m_affecting_lights_bitfield_ssbo("affecting-lights-bitfield"sv),
 	_relevant_lights_index_ssbo("relevant-lights-index"sv),
 	m_shadow_map_slots_ssbo("shadow-map-slots"sv),
-	_animSystem(entities()),
-	_triggerState(entities(), _scene.triggers()),
+	// _animSystem(_world.entities()),
+	_triggerState(_world.entities(), _scene.triggers()),
 	m_gamma               (2.2f),
 	_ibl_mip_level        (1.2f),
 	_exit_shortcut(KeyCode::Escape),
@@ -465,6 +466,9 @@ void ZigApp::init_app()
 		Log::info("Loaded {} light geometries", _lightModels.size());
 	}
 
+	_world.add<RGL::system::FreeFlyControls>();
+	_world.add<RGL::system::MovementSystem>();
+
 	loadScene(_sceneFile);
 }
 
@@ -606,22 +610,51 @@ void ZigApp::update(nanoseconds frame_time)
 {
 	// Log::debug(" frame_time: {}", delta_time.count() / 1000);
 
+	if(0) {
+		static struct _M
+		{
+			_M() {
+				mouse.bind(MouseAxis2d::Position);
+				mouse.set_infinite(true);
+				mouse.set_scaler({ 500.f, 500.f });
+				mouse.set_limits_x(-180, 180, AxisBind::LimitMode::Wrap);
+				mouse.set_limits_y(-90, 90, AxisBind::LimitMode::Clamp);
+			};
+			AxisBind2d mouse;
+		} m;
+
+		Log::debug("mouse: {:.2f}", m.mouse.value());
+	}
+
 	_running_time += seconds_f(frame_time);
 	m_tmo_pp.setFrameTime(float(seconds_f(frame_time).count()));
+
+
+	_world.update(frame_time);
 
 	//_crawler->update(entities(), frame_time);
 	// TODO: other controllers, AI, etc
 
-	_moveSystem.update(entities(), frame_time);
-	_cameraSystem.update(entities(), frame_time);
+	// _moveSystem.update(entities(), frame_time);
+	// _cameraSystem.update(entities(), frame_time);
 	m_camera.update(frame_time); // TODO: remove, replaced by camera system
 
+
+	// TODO: ideally, something like this:  (treating all systems the same)
+	// init:
+	// _world.add_system(_moveSystem);
+	// _world.add_system(_cameraSystem);
+	// per frame:
+	// _world.update(_entities, _frame_time);
+
+
+
 	_triggerState.check(m_camera.position(), m_camera.directionVector(), [&](auto entered_id) {
-		const auto &general = entities().get<component::TriggerGeneral>(entered_id);
+		const auto &general = _world.entities().get<component::TriggerGeneral>(entered_id);
 		Log::debug("Trigger entered: {} '{}'", entered_id, general.name);
 		return true;
 	}, [&](auto exited_id) {
-		const auto &general = entities().get<component::TriggerGeneral>(exited_id);
+		const auto &general = _world.entities().get<component::TriggerGeneral>(exited_id);
 		Log::debug("Trigger exited: {} '{}'", exited_id, general.name);
 		return true;
 	});
@@ -1522,7 +1555,7 @@ void ZigApp::renderLightGeometry()
 	{
 		// draw a "sun" disc (or moon, I suppose); only supports one
 		// const auto &L = _light_mgr.gpu_get_by_id(sun_id);
-		const auto &[general, transform] = entities().get<component::LightGeneral, component::Transform>(entt::entity(sun_id));
+		const auto &[general, transform] = _world.entities().get<component::LightGeneral, component::Transform>(entt::entity(sun_id));
 		if(general.enabled)
 		{
 			const auto cam_pos = m_camera.position();
@@ -1748,7 +1781,7 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 	{
 		for(const auto &entity_id: _cameraPvs.dynamic_entities)
 		{
-			const auto &[model, materials, transform] = entities().get<component::Model, component::MaterialSet, component::Transform>(entity_id);
+			const auto &[model, materials, transform] = _world.entities().get<component::Model, component::MaterialSet, component::Transform>(entity_id);
 			const auto &tfm = transform.transform();
 
 			shader.setUniform("u_mvp"sv,           view_projection * tfm);
@@ -1760,7 +1793,7 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 
 		for(const auto &entity_id: _cameraPvs.static_entities)
 		{
-			const auto &[model, materials, transform] = entities().get<component::Model, component::MaterialSet, component::Transform>(entity_id);
+			const auto &[model, materials, transform] = _world.entities().get<component::Model, component::MaterialSet, component::Transform>(entity_id);
 			const auto &tfm = transform.transform();
 
 			shader.setUniform("u_mvp"sv,           view_projection * tfm);
@@ -1785,7 +1818,7 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 
 		for(const auto &entity_id: _cameraPvs.dynamic_entities)
 		{
-			const auto &[model, transform] = entities().get<component::Model, component::Transform>(entity_id);
+			const auto &[model, transform] = _world.entities().get<component::Model, component::Transform>(entity_id);
 			const auto &tfm = transform.transform();
 
 			shader.setUniform("u_mvp"sv,           view_projection * tfm);
@@ -1797,7 +1830,7 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 
 		for(const auto &entity_id: _cameraPvs.static_entities)
 		{
-			const auto &[model, transform] = entities().get<component::Model, component::Transform>(entity_id);
+			const auto &[model, transform] = _world.entities().get<component::Model, component::Transform>(entity_id);
 			const auto &tfm = transform.transform();
 
 			shader.setUniform("u_mvp"sv,           view_projection * tfm);
@@ -1835,7 +1868,7 @@ void ZigApp::renderSceneShadow(const QueryResult &objects, uint16_t shadow_idx, 
 	{
 		for(const auto &entity_id: objects.static_entities)
 		{
-			const auto &[transform, model] = entities().get<component::Transform, component::Model>(entity_id);
+			const auto &[transform, model] = _world.entities().get<component::Transform, component::Model>(entity_id);
 			const auto &tfm = transform.transform();
 
 			m_shadow_depth_shader->setUniform("u_model"sv, tfm);
@@ -1844,7 +1877,7 @@ void ZigApp::renderSceneShadow(const QueryResult &objects, uint16_t shadow_idx, 
 	}
 	for(const auto &entity_id: objects.dynamic_entities)
 	{
-		const auto &[transform, model] = entities().get<component::Transform, component::Model>(entity_id);
+		const auto &[transform, model] = _world.entities().get<component::Transform, component::Model>(entity_id);
 		const auto &tfm = transform.transform();
 
 		m_shadow_depth_shader->setUniform("u_model"sv, tfm);
@@ -2027,8 +2060,8 @@ void ZigApp::loadScene([[maybe_unused]] std::string_view name)
 	// 	_scene.add(mesh, materials, component::Transform{});
 	// }
 
-	SceneLoader loader(assets(), _animSystem);
+	SceneLoader loader(assets(), _world);
 	loader.load(name, _scene);
 
-	entities().compact();
+	_world.entities().compact();
 }

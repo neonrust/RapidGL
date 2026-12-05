@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-#include "animation_curve.h"
+#include "animation/animation_curve.h"
 #include "entity_system.h"
 #include "component/animation.h"
 
@@ -57,7 +57,7 @@ struct AnimationSetup
 	uint32_t total_loops { 1 };
 };
 
-class AnimationSystem : public EntitySystem
+class AnimationSystem : public system::EntitySystem
 {
 public:
 	AnimationSystem(entt::registry &entities);

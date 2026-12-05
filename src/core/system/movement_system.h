@@ -2,13 +2,13 @@
 
 #include "entity_system.h"
 
-namespace RGL
+namespace RGL::system
 {
 
 class MovementSystem : public EntitySystem
 {
 public:
-	MovementSystem() {}
+	MovementSystem();
 	
 	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
 };

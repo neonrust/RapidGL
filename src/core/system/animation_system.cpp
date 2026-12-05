@@ -5,7 +5,7 @@
 #include "log.h"
 #include <glm/gtx/quaternion.hpp>
 #include <glm/mat4x4.hpp>
-#include "formatters_entt.h"
+#include "formatters_entt.h"  // IWYU pragma: keep
 #include "scene.h"
 
 #include <chrono>
@@ -21,6 +21,7 @@ static constexpr auto ident_quat = glm::quat_identity<float, glm::defaultp>();
 
 
 AnimationSystem::AnimationSystem(entt::registry &entities) :
+	system::EntitySystem("animation"),
 	_entities(entities)
 {
 }

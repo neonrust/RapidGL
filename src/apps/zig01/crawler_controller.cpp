@@ -84,6 +84,7 @@ CrawlerController::CrawlerController(entt::entity camera_id, const ScreenRect &g
 
 void CrawlerController::update(entt::registry &entities, std::chrono::nanoseconds frameTime)
 {
+	/*
 	auto [movement, transform] = entities.get<RGL::component::Movement, RGL::component::Transform>(subject());
 
 	if(_moveCommand == MoveCommand::None and not _binds.freeLook.is_infinite())
@@ -265,6 +266,7 @@ void CrawlerController::update(entt::registry &entities, std::chrono::nanosecond
 			transform.set_direction(transform.position() + target);
 		}
 	}
+*/
 }
 
 // ----------------------------------------------------------------------------

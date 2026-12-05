@@ -8,8 +8,6 @@
 #include "hash_mat4.h"   // IWYU pragma: keep
 #include "hash_quat.h"   // IWYU pragma: keep
 
-#include "formatters_glm.h"
-
 #include <chrono>
 using namespace std::chrono;
 
@@ -173,11 +171,6 @@ void Camera::update(std::chrono::nanoseconds dt)
 		if (not _freelook_axis.is_infinite())
 		{
 			_freelook_axis.set_infinite(true);
-			// _mouse_pressed_position = glm::ivec2(Input::mousePosition());
-			// // TODO: see raylib's EnableCursor()/DisableCursor()
-			// //   also: https://www.glfw.org/docs/3.1/input.html#input_cursor_mode
-			// Input::setMouseCursorVisible(false);
-			// Input::setMousePosition({ _width/2, _height/2 });
 			_freelook_prev_pos = _freelook_axis.value();
 		}
 	}

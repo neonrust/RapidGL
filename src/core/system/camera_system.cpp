@@ -9,11 +9,11 @@
 
 #include <entt/entity/registry.hpp>
 
-namespace RGL
+namespace RGL::system
 {
 
 CameraSystem::CameraSystem() :
-	EntitySystem()
+	EntitySystem("camera")
 {
 }
 
@@ -60,7 +60,7 @@ static glm::mat4 inverseRigid(const component::Transform &t)
 
 static glm::mat4 makeProjection(const component::CameraPerspective &persp, const component::CameraViewport &viewport)
 {
-	return glm::perspectiveFov(persp.vertical_fov, float(viewport.size.x), float(viewport.size.u), persp.near, persp.far);
+	return glm::perspectiveFov(persp.vertical_fov, float(viewport.size.x), float(viewport.size.y), persp.near, persp.far);
 }
 
 static Frustum makeFrustum(const component::Transform &transform, const component::CameraPerspective &persp, const component::CameraViewport &viewport)

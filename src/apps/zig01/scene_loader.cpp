@@ -1,9 +1,10 @@
 #include "scene_loader.h"
 
+#include "world.h"
 #include "asset/asset_manager.h"
+#include "system/animation_system.h"
 #include "component/transform.h"
 #include "formatters_glm.h"  // IWYU pragma: keep
-#include "animation/animation_system.h"
 #include "bounds.h"
 // #include "component/model.h"
 #include "container_types.h"
@@ -138,10 +139,14 @@ static T pop_number(auto &buffer)
 	return pop_number_optional<T>(buffer).value();
 }
 
-SceneLoader::SceneLoader(RGL::AssetManager &assets, RGL::AnimationSystem &anims) :
+SceneLoader::SceneLoader(RGL::AssetManager &assets, RGL::World &world) :
 	_assets(assets),
-	_anims(anims)
+	_world(world)
 {
+	_anims = static_cast<RGL::AnimationSystem *>(world.get("animation").get());
+	assert(_anims != nullptr);
+	if(not _anims)
+		Log::warning("loader| No 'AnimationSystem' available");
 }
 
 static bool is_entry_start(std::string_view tag)
@@ -597,7 +602,10 @@ bool SceneLoader::read_mesh(RGL::tag_file &fp, ZigScene &scene)
 		if(not anim_name.empty())
 		{
 			assert(animation);
-			_anims.add(anim_name, mesh_id, animation);
+			if(_anims)
+				_anims->add(anim_name, mesh_id, animation);
+			else
+				Log::warning("loader| No 'AnimationSystem' available; can't save animation {}", anim_name);
 			anim_name.clear();
 			animation.clear();
 		}

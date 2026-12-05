@@ -14,6 +14,9 @@ struct CameraPerspective;
 struct Transform;
 } // component
 
+namespace system
+{
+
 class CameraSystem : public EntitySystem
 {
 public:
@@ -32,4 +35,5 @@ private:
 	dense_map<entt::entity, size_t> _hashes;
 };
 
+} // system
 } // RGL

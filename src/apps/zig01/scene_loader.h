@@ -1,6 +1,7 @@
 #pragma once
 
-#include "animation/animation_system.h"
+#include "system/animation_system.h"
+
 #include <string_view>
 #include <string>
 
@@ -12,6 +13,7 @@ namespace RGL
 class AssetManager;
 class AnimationSystem;
 class tag_file;
+class World;
 } // RGL
 
 class ZigScene;
@@ -19,7 +21,7 @@ class ZigScene;
 class SceneLoader
 {
 public:
-	SceneLoader(RGL::AssetManager &assets, RGL::AnimationSystem &anims);
+	SceneLoader(RGL::AssetManager &assets, RGL::World &world);
 
 	uint32_t load(std::string_view name, ZigScene &scene);
 
@@ -42,7 +44,8 @@ private:
 	std::string _roomName;
 	uint32_t _item_start_line { 0 };
 	RGL::AssetManager &_assets;
-	RGL::AnimationSystem &_anims;
+	RGL::AnimationSystem *_anims { nullptr };
+	RGL::World &_world;
 	std::string_view _filename;
 
 	glm::vec3 _gridSize { 2, 2, 2 };

@@ -44,3 +44,5 @@ configuration/root_directory.h
 generated/
 resources/shaders/light_constants.h
 resources/shaders/buffer_binds.h
+*.cpp
+/screenshots/

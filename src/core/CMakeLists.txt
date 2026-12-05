@@ -4,7 +4,6 @@ set(CORE_LIB_NAME "RapidGLCore" CACHE STRING "Name of the core library")
 
 # Add source files
 set(SOURCE_FILES_CORE
-	animation/animation_system.cpp
 	asset/asset_manager.cpp
 	asset/asset_manager_mesh.cpp
 	asset/animated_model.cpp
@@ -19,7 +18,6 @@ set(SOURCE_FILES_CORE
 	buffer.cpp
 	buffer_binds.h
 	camera.cpp
-	camera_system.cpp
 	control_map.cpp
 	core_app.cpp
 	filesystem.cpp
@@ -31,7 +29,6 @@ set(SOURCE_FILES_CORE
 	ktx_loader.cpp
 	light_manager.cpp
 	log.cpp
-	movement_system.cpp
 	plane.cpp
 	postprocess.cpp
 	pp_ao.cpp
@@ -51,6 +48,12 @@ set(SOURCE_FILES_CORE
 	shader.cpp
 	shadow_atlas.cpp
 	skybox.cpp
+	system/animation_system.cpp
+	system/camera_system.cpp
+	system/free_fly_controls.cpp
+	system/group_system.cpp
+	system/movement_system.cpp
+	system/system_container.cpp
 	tag_file.cpp
 	texture.cpp
 	# trigger.cpp
@@ -59,23 +62,23 @@ set(SOURCE_FILES_CORE
 	variable.cpp
 	variable_master.cpp
 	window.cpp
+	world.cpp
 	zstr.cpp
 )
 
 # Add header files
 set(HEADER_FILES_CORE
 	animation/animation_curve.h
-	animation/animation_system.h
 	asset/animated_model.h
 	asset/asset_manager.h
 	asset/material.h
 	asset/static_model.h
-	# camera_system.h
-	# camera_system.cpp
 	component/animation.h
 	component/animation_set.h
 	component/bounds.h
 	component/camera.h
+	component/input.h
+
 	component/light_directional.h
 	component/light_disc.h
 	component/light_general.h
@@ -87,8 +90,11 @@ set(HEADER_FILES_CORE
 	component/material.h
 	component/model.h
 	component/movement.h
+	component/player_controlled.h
 	component/transform.h
 	component/trigger.h
+	component/control_scheme/free_fly.h
+
 	gui/font.h
 	gui/gui.h
 	gui/imgui_impl_glfw.h
@@ -98,7 +104,6 @@ set(HEADER_FILES_CORE
 	bounds.h
 	buffer.h
 	camera.h
-	camera_system.h
 	common.h
 	constants.h
 	container_types.h
@@ -106,7 +111,6 @@ set(HEADER_FILES_CORE
 	core_app.h
 	debug_output_gl.h
 	dynamic_tree.h
-	entity_system.h
 	event_queue.h
 	filesystem.h
 	formatters_entt.h
@@ -133,7 +137,7 @@ set(HEADER_FILES_CORE
 	lights.h
 	log.h
 	mesh_part.h
-	movement_system.h
+	movement_controller.h
 	plane.h
 	player_controller.h
 	postprocess.h
@@ -157,13 +161,20 @@ set(HEADER_FILES_CORE
 	shader.h
 	shadow_atlas.h
 	skybox.h
+	system/entity_system.h
+	system/animation_system.h
+	system/camera_system.h
+	system/debug_logger_system.h
+	system/free_fly_controls.h
+	system/group_system.h
+	system/movement_system.h
 	spatial_allocator.h
+	system_container.h
 	ssbo.h
 	stack_container.h
 	tag_file.h
 	texture.h
 	timer.h
-	movement_controller.h
 	# trigger.h
 	trigger_state.h
 	ubo.h
@@ -171,6 +182,7 @@ set(HEADER_FILES_CORE
 	variable.h
 	variable_master.h
 	window.h
+	world.h
 	zstr.h
 )
 

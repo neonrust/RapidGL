@@ -6,7 +6,7 @@
 
 #include "container_types.h"
 #include "material.h"
-#include "animation/animation_system.h"
+#include "system/animation_system.h"
 
 #include <assimp/material.h> // aiTextureType, Material::TextureType
 
