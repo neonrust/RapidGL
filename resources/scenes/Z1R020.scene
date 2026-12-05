@@ -522,7 +522,7 @@ grid    073 -1 -6
 LIGHT   04Moon
 type    04spot
 color   0a77 156 248
-power   05150.0
+power   05300.0
 shadows 011
 rangecmp011
 contacts010
