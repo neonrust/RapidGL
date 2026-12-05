@@ -14,6 +14,8 @@ class EntitySystem
 public:
 	EntitySystem(std::string_view name) : _name(name) {};
 
+	bool enabled { true };
+
 	[[nodiscard]] inline std::string_view name() const { return _name; }
 
 	virtual void register_subscriptions([[maybe_unused]] entt::registry &entities) {};

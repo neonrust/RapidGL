@@ -1,6 +1,5 @@
 #include "zigapp.h"
 
-#include "component/material.h"
 #include "filesystem.h"
 #include "gl_lookup.h"
 #include "hash_combine.h"
@@ -15,10 +14,14 @@
 #include "util.h"
 #include "gui/gui.h"   // IWYU pragma: keep
 
+#include "component/material.h"
+#include "component/player_controlled.h"
 #include "component/model.h"
 #include "component/transform.h"
 #include "component/light_general.h"
 #include "component//trigger.h"
+#include "system/animation_system.h"
+#include "system/debug_logger_system.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/random.hpp>
@@ -466,8 +469,35 @@ void ZigApp::init_app()
 		Log::info("Loaded {} light geometries", _lightModels.size());
 	}
 
-	_world.add<RGL::system::FreeFlyControls>();
+	auto fly = _world.add<RGL::system::FreeFlyControls>();
+	fly->set_binds(0, {
+						  .forward = ActionBind(KeyCode::W, ActionBind::Hold),
+						  .back =    ActionBind(KeyCode::S, ActionBind::Hold),
+						  .left =    ActionBind(KeyCode::A, ActionBind::Hold),
+						  .right =   ActionBind(KeyCode::D, ActionBind::Hold),
+						  .up =      ActionBind(KeyCode::E, ActionBind::Hold),
+						  .down =    ActionBind(KeyCode::Q, ActionBind::Hold),
+						  .faster =  ActionBind(MouseButton::Mouse4, ActionBind::Hold),
+						  .slower =  ActionBind(KeyCode::LeftControl, ActionBind::Hold),
+						  .look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
+						  .look =    AxisBind2d(MouseAxis2d::Position),
+					  });
 	_world.add<RGL::system::MovementSystem>();
+	_world.add<RGL::AnimationSystem>(_world.entities());
+
+	{
+		auto &ents = _world.entities();
+		auto test_ent = ents.create();
+		ents.emplace<RGL::component::PlayerControlled>(test_ent, 0);
+		ents.emplace<RGL::component::Transform>(test_ent);
+		// TODO: draw some visual representation
+
+		auto slog = _world.add<RGL::system::DebugLogger>();
+		slog->log<RGL::component::control_scheme::FreeFly>(_world.entities(), [](auto ent, const auto &fly) {
+			Log::debug("FREE FLY controls: {}: {}", ent, fly.forward);
+		});
+	}
+
 
 	loadScene(_sceneFile);
 }
@@ -630,14 +660,9 @@ void ZigApp::update(nanoseconds frame_time)
 	m_tmo_pp.setFrameTime(float(seconds_f(frame_time).count()));
 
 
+	// m_camera.update(frame_time); // TODO: remove, replaced by camera system
 	_world.update(frame_time);
-
 	//_crawler->update(entities(), frame_time);
-	// TODO: other controllers, AI, etc
-
-	// _moveSystem.update(entities(), frame_time);
-	// _cameraSystem.update(entities(), frame_time);
-	m_camera.update(frame_time); // TODO: remove, replaced by camera system
 
 
 	// TODO: ideally, something like this:  (treating all systems the same)

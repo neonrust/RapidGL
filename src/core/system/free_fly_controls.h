@@ -40,6 +40,9 @@ public:
 
 	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
 
+	void set_binds(uint32_t player_id, const FreeFlyBinds &binds);
+	const FreeFlyBinds &binds(uint32_t player_id) const;
+
 private:
 	Commands translateInput(const FreeFlyBinds &binds);
 

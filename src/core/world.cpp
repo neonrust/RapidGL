@@ -23,7 +23,7 @@ void World::update(std::chrono::nanoseconds frame_time)
 	update(_entities, frame_time);
 
 	const auto T1 = steady_clock::now();
-	Log::debug("world| Updated {} systems, in {}", size(), T1 - T0);
+	Log::debug("world| Updated {} systems, in {} µs", size(), duration_cast<microseconds>(T1 - T0).count());
 }
 
 } // RGL

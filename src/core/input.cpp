@@ -106,7 +106,12 @@ void Input::addUsage(KeyCode key)
 {
 	auto found = s_keys_used.find(key);
 	if(found != s_keys_used.end())
+	{
 		++found->second;
+#if defined(_DEBUG)
+		Log::debug("bind| multiple active key binds for {}: {} instances", uint32_t(key), found->second);
+#endif
+	}
 	else
 	{
 		s_keys_used[key] = 1;
@@ -119,7 +124,12 @@ void Input::addUsage(MouseButton btn)
 {
 	auto found = s_mouse_buttons_used.find(btn);
 	if(found != s_mouse_buttons_used.end())
+	{
 		++found->second;
+#if defined(_DEBUG)
+		Log::debug("bind| multiple active mouse button binds for {}: {} instances", uint32_t(btn), found->second);
+#endif
+	}
 	else
 	{
 		s_mouse_buttons_used[btn] = 1;
@@ -132,7 +142,12 @@ void Input::addUsage(std::pair<int, ControllerButton> btn)
 {
 	auto found = s_controller_buttons_used.find(btn);
 	if(found != s_controller_buttons_used.end())
+	{
 		++found->second;
+#if defined(_DEBUG)
+		Log::debug("bind| multiple active controller button binds for {}.{}: {} instances", btn.first, uint32_t(btn.second), found->second);
+#endif
+	}
 	else
 	{
 		s_controller_buttons_used[btn] = 1;

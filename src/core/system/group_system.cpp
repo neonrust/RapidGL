@@ -15,8 +15,14 @@ std::shared_ptr<EntitySystem> Group::add_group(std::string_view name)
 
 void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time)
 {
+	if(not enabled)
+		return;
+
 	for(const auto &system: *this)
-		system->update(entities, frame_time);
+	{
+		if(system->enabled)
+			system->update(entities, frame_time);
+	}
 }
 
 } // RGL::system

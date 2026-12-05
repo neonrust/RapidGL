@@ -5,6 +5,7 @@
 #include "component/transform.h"
 #include "component/control_scheme/free_fly.h"
 #include "constants.h"
+#include "log.h"
 
 #include <entt/entity/registry.hpp>
 
@@ -49,6 +50,25 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 			entities.emplace_or_replace<decltype(velocity)>(entity_id, velocity);
 		}
 	}
+}
+
+void FreeFlyControls::set_binds(uint32_t player_id, const FreeFlyBinds &binds)
+{
+	_players.resize(player_id + 1);
+
+	_players[player_id] = binds;
+}
+
+const FreeFlyBinds &FreeFlyControls::binds(uint32_t player_id) const
+{
+	if(_players.size() < player_id + 1)
+	{
+		Log::warning("fly| Can't get binds for player {} (only {} players exist)", player_id + 1, _players.size());
+		static FreeFlyBinds _binds;
+		return _binds;
+	}
+
+	return _players[player_id];
 }
 
 FreeFlyControls::Commands FreeFlyControls::translateInput(const FreeFlyBinds &binds)
