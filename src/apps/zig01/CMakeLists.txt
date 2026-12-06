@@ -13,6 +13,11 @@ set(SOURCE_FILES_EXE
 	main.cpp
 )
 
+# files that use C++26 reflection (-freflection)
+set(REFLECTION_SRC
+	zigapp.cpp
+)
+
 # Add header files
 set(HEADER_FILES_EXE
 	crawler_controller.h
@@ -34,6 +39,9 @@ set(SHADER_FILES
 
 # Define the executable
 add_executable(${DEMO_NAME} ${HEADER_FILES_EXE} ${SOURCE_FILES_EXE})
+
+set_property(SOURCE ${REFLECTION_SRC} APPEND PROPERTY COMPILE_OPTIONS -freflection)
+
 # If the debug configuration pass the _DEBUG define to the compiler
 target_compile_definitions(${DEMO_NAME} PRIVATE $<$<CONFIG:Debug>:_DEBUG>)
 

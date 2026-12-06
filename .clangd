@@ -1,0 +1,4 @@
+# clangd (e.g. Qt Creator's code model) doesn't know -freflection (C++26 reflection, gcc 16),
+#   and would complain "unknown argument" in every file that has it
+CompileFlags:
+  Remove: [-freflection]

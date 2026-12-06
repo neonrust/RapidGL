@@ -14,8 +14,10 @@ struct std::formatter<glm::vec<L, T, Q>>
 		return elem_fmt.parse(ctx);
 	}
 
+	// templated context: makes it std::formattable (e.g. needed for formatting a range of vectors)
+	template<typename FormatContext>
 	auto format(const glm::vec<L, T, Q> &v,
-				std::format_context& ctx) const
+				FormatContext& ctx) const
 	{
 		auto out_iter = ctx.out();
 		*out_iter++ = '{';
@@ -41,10 +43,11 @@ struct std::formatter<glm::mat<C, R, T, Q>> {
 		return col_fmt.parse(ctx);
 	}
 
-	auto format(const glm::mat<C, R, T, Q> &m, std::format_context &ctx) const
+	template<typename FormatContext>
+	auto format(const glm::mat<C, R, T, Q> &m, FormatContext &ctx) const
 	{
 		auto out_iter = ctx.out();
-		for(auto col = 0; col < R; ++col)
+		for(auto col = 0; col < C; ++col)
 		{
 			out_iter = col_fmt.format(m[col], ctx);
 			if(col + 1 < C)

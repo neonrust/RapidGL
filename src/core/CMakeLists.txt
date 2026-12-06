@@ -113,6 +113,7 @@ set(HEADER_FILES_CORE
 	dynamic_tree.h
 	event_queue.h
 	filesystem.h
+	formatters_any.h
 	formatters_entt.h
 	formatters_glm.h
 	frustum.h

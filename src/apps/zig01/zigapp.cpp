@@ -1,5 +1,6 @@
 #include "zigapp.h"
 
+#include "component/movement.h"
 #include "filesystem.h"
 #include "gl_lookup.h"
 #include "hash_combine.h"
@@ -28,6 +29,7 @@
 //#include "crawler_controller.h"
 #include "formatters_glm.h"   // IWYU pragma: keep
 #include "formatters_entt.h"  // IWYU pragma: keep
+#include "formatters_any.h"   // IWYU pragma: keep
 
 #include <memory>
 #include <chrono>
@@ -489,13 +491,17 @@ void ZigApp::init_app()
 		auto &ents = _world.entities();
 		auto test_ent = ents.create();
 		ents.emplace<RGL::component::PlayerControlled>(test_ent, 0);
+		ents.emplace<RGL::component::MovementParams>(test_ent, RGL::component::MovementParams {
+																 .max_acceleration = 50.f,
+																 .max_speed = 100,
+																 .end_position = std::nullopt
+															   });
 		ents.emplace<RGL::component::Transform>(test_ent);
 		// TODO: draw some visual representation
 
-		auto slog = _world.add<RGL::system::DebugLogger>();
-		slog->log<RGL::component::control_scheme::FreeFly>(_world.entities(), [](auto ent, const auto &fly) {
-			Log::debug("FREE FLY controls: {}: {}", ent, fly.forward);
-		});
+		auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
+		slog->log<RGL::component::control_scheme::FreeFly>("FREE FLY");
+		slog->log<RGL::component::VelocityIntent>("FREE FLY");
 	}
 
 
