@@ -44,7 +44,7 @@ public:
 	const FreeFlyBinds &binds(uint32_t player_id) const;
 
 private:
-	Commands translateInput(const FreeFlyBinds &binds);
+	Commands process_input(uint32_t player_id);
 
 private:
 	std::vector<FreeFlyBinds> _players;

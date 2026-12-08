@@ -22,9 +22,7 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 	const auto players = entities.view<component::PlayerControlled, component::Transform>();
 	for(const auto &[entity_id, player, transform]: players.each())
 	{
-		assert(_players.size() > player.player_id);
-		const auto &binds = _players[player.player_id];
-		const auto commands = translateInput(binds);
+		const auto commands = process_input(player.player_id);
 		entities.emplace_or_replace<component::control_scheme::FreeFly>(entity_id, commands);
 	}
 
@@ -71,20 +69,36 @@ const FreeFlyBinds &FreeFlyControls::binds(uint32_t player_id) const
 	return _players[player_id];
 }
 
-FreeFlyControls::Commands FreeFlyControls::translateInput(const FreeFlyBinds &binds)
+FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id)
 {
-	return {
-	  .forward = binds.forward? 1.f: 0.f,
-	  .back =    binds.back?    1.f: 0.f,
-	  .left =    binds.left?    1.f: 0.f,
-	  .right =   binds.right?   1.f: 0.f,
-	  .up =      binds.up?      1.f: 0.f,
-	  .down =    binds.down?    1.f: 0.f,
-	  .faster =  binds.faster?  1.f: 0.f,
-	  .slower =  binds.slower?  1.f: 0.f,
-	  .look_enable = binds.look_enable,
-	  .look =    binds.look.value(),
-  };
+	assert(_players.size() > player_id);
+	if(player_id >= _players.size())
+		return {};
+
+	auto &binds = _players[player_id];
+
+	Commands cmds;
+	cmds.forward =     binds.forward? 1.f: 0.f;
+	cmds.back =        binds.back?    1.f: 0.f;
+	cmds.left =        binds.left?    1.f: 0.f;
+	cmds.right =       binds.right?   1.f: 0.f;
+	cmds.up =          binds.up?      1.f: 0.f;
+	cmds.down =        binds.down?    1.f: 0.f;
+	cmds.faster =      binds.faster?  1.f: 0.f;
+	cmds.slower =      binds.slower?  1.f: 0.f;
+	cmds.look_enable = binds.look_enable;
+
+	if(binds.look_enable)
+	{
+		if(not binds.look.is_infinite())
+			binds.look.set_infinite(true);
+
+		cmds.look = binds.look.value();
+	}
+	else if(binds.look.is_infinite())
+		binds.look.set_infinite(false);
+
+	return cmds;
 }
 
 } // RGL::system;

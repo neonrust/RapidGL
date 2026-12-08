@@ -7,16 +7,16 @@ namespace RGL::component::control_scheme
 
 struct FreeFly
 {
-	float     forward;
-	float     back;
-	float     left;
-	float     right;
-	float     up;
-	float     down;
-	float     faster;
-	float     slower;
-	bool      look_enable;
-	glm::vec2 look;
+	float     forward { 0.f };
+	float     back   { 0.f };
+	float     left   { 0.f };
+	float     right  { 0.f };
+	float     up     { 0.f };
+	float     down   { 0.f };
+	float     faster { 0.f };
+	float     slower { 0.f };
+	bool      look_enable { false };
+	glm::vec2 look { 0 };
 };
 
 } // RGL::component::control_scheme
