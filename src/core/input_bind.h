@@ -102,6 +102,15 @@ public:
 	[[nodiscard]] bool hit_threshold() const { return triggered(); }
 
 	enum class LimitMode { Clamp, Wrap };
+
+	struct LimitDef
+	{
+		float min { 0.f };
+		float max { 100.f };
+		LimitMode mode { LimitMode::Clamp };
+
+		LimitDef(std::string_view descriptor);
+	};
 };
 
 class AxisBind1d : public AxisBind
@@ -167,6 +176,10 @@ public:
 	AxisBind2d(MouseAxis2d axis, glm::vec2 threshold={ std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() }, ThresholdDirection dir=ThresholdDirection::Greater);
 	AxisBind2d(int controllerIdx, ControllerAxis2d axis, glm::vec2 threshold={ std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() }, ThresholdDirection dir=ThresholdDirection::Greater);
 
+	// shorthands for common usage
+	[[nodiscard]] static AxisBind2d createMousePositionBind(glm::vec2 scaler, std::array<LimitDef, 2> limits);
+	[[nodiscard]] static AxisBind2d createMousePositionBind(glm::vec2 scaler);
+
 	void bind(MouseAxis2d axis, glm::vec2 threshold={ std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() }, ThresholdDirection dir=ThresholdDirection::Greater);
 	void bind(int controllerIdx, ControllerAxis2d axis, glm::vec2 threshold={ std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() }, ThresholdDirection dir=ThresholdDirection::Greater);
 
@@ -186,7 +199,7 @@ public:
 	[[nodiscard]] std::tuple<glm::vec2, ThresholdDirection> threshold() const { return { _threshold, _thresholdDirection }; };
 
 	bool set_infinite(bool enabled);
-	bool is_infinite() const { return _infinite.enabled; };
+	[[nodiscard]] inline bool is_infinite() const { return _infinite.enabled; };
 	void set_scaler(glm::vec2 scaler);
 	void set_limits_x(float min, float max, LimitMode mode);
 	void set_limits_y(float min, float max, LimitMode mode);
@@ -219,5 +232,6 @@ private:
 		struct { float min; float max; } limits_y;
 	} _infinite;
 };
+
 
 } // RGL

@@ -530,6 +530,26 @@ AxisBind2d::AxisBind2d(int controllerIdx, ControllerAxis2d axis, glm::vec2 thres
 
 // ----------------------------------------------------------------------------
 
+AxisBind2d AxisBind2d::createMousePositionBind(glm::vec2 scaler)
+{
+	auto bind = AxisBind2d(MouseAxis2d::Position);
+	bind.set_scaler(scaler);
+	return bind;
+}
+
+// ----------------------------------------------------------------------------
+
+AxisBind2d AxisBind2d::createMousePositionBind(glm::vec2 scaler, std::array<LimitDef, 2> limits)
+{
+	auto bind = AxisBind2d(MouseAxis2d::Position);
+	bind.set_scaler(scaler);
+	bind.set_limits_x(limits[0].min, limits[0].max, limits[0].mode);
+	bind.set_limits_y(limits[1].min, limits[1].max, limits[1].mode);
+	return bind;
+}
+
+// ----------------------------------------------------------------------------
+
 std::string AxisBind2d::description() const
 {
 	switch(_axis.index())
@@ -739,6 +759,27 @@ void AxisBind2d::set_no_limits_x()
 void AxisBind2d::set_no_limits_y()
 {
 	_infinite.limits_y = { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() };
+}
+
+// ----------------------------------------------------------------------------
+
+AxisBind::LimitDef::LimitDef(std::string_view descriptor)
+{
+	// "<min>-<max>;wrap"
+	// "<min>-<max>"   (clamped)
+
+	const auto dash = descriptor.find('-', 1); // not 0, incase `min` is a negative number
+	if(dash != std::string::npos)
+	{
+		std::from_chars(&descriptor[0], &descriptor[dash], min);
+		auto semi_colon = descriptor.find(";", dash);
+		if(semi_colon == std::string::npos)
+			semi_colon = descriptor.size();
+
+		std::from_chars(&descriptor[dash+1],  &descriptor[semi_colon], max);
+
+		mode = (semi_colon < descriptor.size() and descriptor.substr(semi_colon) == "wrap"sv)? LimitMode::Wrap: LimitMode::Clamp;
+	}
 }
 
 // ----------------------------------------------------------------------------
