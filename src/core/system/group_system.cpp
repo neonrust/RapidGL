@@ -1,4 +1,8 @@
 #include "group_system.h"
+#include "log.h"
+
+#include <chrono>
+using namespace std::chrono;
 
 namespace RGL::system
 {
@@ -18,10 +22,33 @@ void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time
 	if(not enabled)
 		return;
 
+	static std::vector<int64_t> timings;
+	timings.resize(size());
+
+	const auto T0 = steady_clock::now();
+
+	auto index = 0u;
 	for(const auto &system: *this)
 	{
 		if(system->enabled)
+		{
+			const auto T0 = steady_clock::now();
 			system->update(entities, frame_time);
+			const auto T1 = steady_clock::now();
+			timings[index] = duration_cast<microseconds>(T1 - T0).count();
+		}
+		else
+			timings[index] = -1;
+		++index;
+	}
+
+	const auto T1 = steady_clock::now();
+
+	if(T1 - T0 > 5ms)
+	{
+		index = 0;
+		for(const auto &d: timings)
+			Log::debug("world| Updated system[{}]: {} µs", index++, d);
 	}
 }
 
