@@ -480,7 +480,7 @@ void ZigApp::init_app()
 						  .up =      ActionBind(KeyCode::E, ActionBind::Hold),
 						  .down =    ActionBind(KeyCode::Q, ActionBind::Hold),
 						  .faster =  ActionBind(MouseButton::Mouse4, ActionBind::Hold),
-						  .slower =  ActionBind(KeyCode::LeftControl, ActionBind::Hold),
+						  .slower =  ActionBind(KeyCode::LeftShift, ActionBind::Hold),
 						  .look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
 						  .look =    AxisBind2d(MouseAxis2d::Position),
 					  });
