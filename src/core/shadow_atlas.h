@@ -81,7 +81,7 @@ public:
 			_frames_skipped = 0;
 		}
 
-		// the projections the slots are rendered with, i.e. also what the shadow map lookups must use
+		// the projections used when rendering the slots, i.e. also what the shadow map sampling must use
 		inline const SlotsProjection &projection() const { return _projection; }
 		inline bool has_projection() const { return _has_projection; }
 		inline void set_projection(const SlotsProjection &projection) const // called from allocated_lights(); const
@@ -127,7 +127,6 @@ public:
 public:
 
 	// TODO: specify which channels to use (e.g. depth & normals) ?
-	//    ALso take LightManager argument? ? can it be replaced for any reason?
 	ShadowAtlas(uint32_t size, LightManager &lights);
 	~ShadowAtlas();
 
@@ -147,9 +146,9 @@ public:
 		assert(num_cascades >= 1 and num_cascades <= MAX_CASCADES);
 		_sun_num_cascades = num_cascades;
 	}
-	inline float csm_backoff() const { return _csm_cascade_backoff; }
+	[[nodiscard]] inline float csm_backoff() const { return _csm_cascade_backoff; }
 	inline void set_csm_backoff(float backoff) { _csm_cascade_backoff = backoff; }
-	inline bool csm_stabilization() const { return _csm_stabilization; }
+	[[nodiscard]] inline bool csm_stabilization() const { return _csm_stabilization; }
 	inline void set_csm_stabilization(bool enabled) { _csm_stabilization = enabled; }
 
 	uint32_t update_allocations(const std::vector<LightIndex> &relevant_lights, const glm::vec3 &view_pos, const glm::vec3 &view_forward);
@@ -162,7 +161,7 @@ public:
 	// uploads the projections the slots were rendered with (see AtlasLight::set_projection())
 	void update_slots_ssbo();
 	const CSMParams &update_csm_params(LightID light_id, const Camera &camera);//, float radius_uv=0.5f);
-	inline const CSMParams &csm_params() const { return _csm_params; }
+	[[nodiscard]] inline const CSMParams &csm_params() const { return _csm_params; }
 
 	void clear();
 
@@ -177,7 +176,7 @@ public:
 	bool remove_allocation(LightID light_id);
 
 	// 'refresh' bypasses the query's throttling (see QueryResult::max_interval)
-	const QueryResult &pvs(const Scene &scene, LightID light_id, uint_fast8_t slot_idx=0, bool refresh=false) const;
+	[[nodiscard]] const QueryResult &pvs(const Scene &scene, LightID light_id, uint_fast8_t slot_idx=0, bool refresh=false) const;
 
 private:
 	struct Counters
