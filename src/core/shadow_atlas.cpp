@@ -178,9 +178,9 @@ void ShadowAtlas::log_changes(const Counters &counters, size_t num_prio, TimeT s
 	if(counters.allocated)
 		std::format_to(std::back_inserter(msg), " \x1b[33;1m⭐\x1b[m{}", counters.allocated);
 	if(counters.dropped)
-		std::format_to(std::back_inserter(msg), " \x1b[31;1m❌\x1b[m{}", counters.dropped);
+		std::format_to(std::back_inserter(msg), " \x1b[31;1m🗑\x1b[m{}", counters.dropped);
 	if(counters.denied)
-		std::format_to(std::back_inserter(msg), " \x1b[31;1m!\x1b[m{}", counters.denied);
+		std::format_to(std::back_inserter(msg), " \x1b[31;1m❌\x1b[m{}", counters.denied);
 	if(counters.promoted)
 		std::format_to(std::back_inserter(msg), " \x1b[32;1m🡅\x1b[m{}", counters.promoted);
 	if(counters.demoted)
