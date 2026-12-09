@@ -211,7 +211,7 @@ private:
 			return *this;
 		}
 
-		inline uint32_t changed() const { return allocated + dropped + promoted + demoted; }
+		inline uint32_t num_changes() const { return allocated + dropped + promoted + demoted; }
 	};
 	struct ValueLight
 	{

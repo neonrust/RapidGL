@@ -154,7 +154,7 @@ uint32_t ShadowAtlas::update_allocations(const std::vector<LightIndex> &relevant
 	// 3. apply the desired slots; actually allocate the slots & assign to the AtlasLight entry
 	counters += apply_desired_slots(desired_slots, T0);
 
-	const auto num_changes = counters.changed();
+	const auto num_changes = counters.num_changes();
 	if(num_changes)
 	{
 		log_changes(counters, valued_lights.size(), T0);
