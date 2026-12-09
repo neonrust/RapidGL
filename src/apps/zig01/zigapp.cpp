@@ -1022,8 +1022,6 @@ void ZigApp::downloadAffectingLightSet()
 {
 	_affecting_lights.clear();
 
-	// Log::info("  affecting lights:");
-
 	// "decode" the bitfield into actual light indices
 	for(const auto &[bucket, bucket_bits]: std::views::enumerate(m_affecting_lights_bitfield_ssbo))
 	{
@@ -1036,15 +1034,11 @@ void ZigApp::downloadAffectingLightSet()
 			_affecting_lights.insert(light_index);
 			bits &= bits - 1u; // clear lowest set bit
 
-			// Log::info(" {}", light_index);
-
 #if defined(DEBUG)
 			assert(light_index < _light_mgr.num_lights());
 #endif
 		}
 	}
-
-	// std::puts("");
 }
 
 
