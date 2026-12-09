@@ -165,10 +165,6 @@ public:
 
 	void clear();
 
-	void debug_dump_allocated(bool details=false) const;
-	void debug_dump_desired(const std::vector<AtlasLight> &desired_slots) const;
-	void debug_dump_available();
-
 	[[nodiscard]] std::vector<std::pair<SlotSize, uint32_t>> allocated_counts() const;
 
 	[[nodiscard]] inline uint32_t slot_size_idx(SlotSize size) const { return _allocator.level_from_size(size) - _allocator.largest_level(); }
@@ -177,6 +173,11 @@ public:
 
 	// 'refresh' bypasses the query's throttling (see QueryResult::max_interval)
 	[[nodiscard]] const QueryResult &pvs(const Scene &scene, LightID light_id, uint_fast8_t slot_idx=0, bool refresh=false) const;
+
+
+	void debug_dump_allocated(bool details=false) const;
+	void debug_dump_desired(const std::vector<AtlasLight> &desired_slots) const;
+	void debug_dump_available();
 
 private:
 	struct Counters
