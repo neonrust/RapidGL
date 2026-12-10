@@ -224,7 +224,7 @@ ShadowAtlas::SlotMask ShadowAtlas::need_render(const AtlasLight &atlas_light, Ti
 		assert(size_idx < _render_intervals.size());
 		const auto &[skip_frames, interval] = _render_intervals[size_idx];
 
-		// frames skipped or time elapsed
+		// enough frames skipped or time elapsed
 		const auto overdue = (skip_frames == 0 or atlas_light._frames_skipped < skip_frames)
 			or (now - atlas_light._last_rendered) >= interval;
 
