@@ -709,8 +709,8 @@ bool AxisBind2d::set_infinite(bool enabled)
 	}
 	else
 	{
-		Input::setMouseCursorVisible(true);
 		Input::enableRawMouseMotion(false);
+		Input::setMouseCursorVisible(true);
 		Input::setMousePosition(_infinite.grab_pos);
 	}
 
