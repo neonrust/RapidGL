@@ -771,12 +771,12 @@ AxisBind::LimitDef::LimitDef(std::string_view descriptor)
 	const auto dash = descriptor.find('-', 1); // not 0, incase `min` is a negative number
 	if(dash != std::string::npos)
 	{
-		std::from_chars(&descriptor[0], &descriptor[dash], min);
+		std::from_chars(descriptor.data(), descriptor.data() + dash, min);
 		auto semi_colon = descriptor.find(";", dash);
 		if(semi_colon == std::string::npos)
 			semi_colon = descriptor.size();
 
-		std::from_chars(&descriptor[dash+1],  &descriptor[semi_colon], max);
+		std::from_chars(descriptor.data() + dash + 1,  descriptor.data() + semi_colon, max);
 
 		mode = (semi_colon < descriptor.size() and descriptor.substr(semi_colon) == "wrap"sv)? LimitMode::Wrap: LimitMode::Clamp;
 	}
