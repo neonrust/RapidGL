@@ -482,7 +482,7 @@ void ZigApp::init_app()
 						  .faster =  ActionBind(MouseButton::Mouse4, ActionBind::Hold),
 						  .slower =  ActionBind(KeyCode::LeftShift, ActionBind::Hold),
 						  .look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
-						  .look =    AxisBind2d::createMousePositionBind({ 100.f, 100.f }, { "-180-180;wrap"sv, "-90-90"sv }),
+						  .look =    AxisBind2d::createMousePositionBind({ 300.f, 300.f }, { "-180-180;wrap"sv, "-90-90"sv }),
 					  });
 	_world.add<RGL::system::MovementSystem>();
 	_world.add<RGL::AnimationSystem>(_world.entities());
