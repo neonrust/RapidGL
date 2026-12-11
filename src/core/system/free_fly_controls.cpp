@@ -22,7 +22,8 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 	const auto players = entities.view<component::PlayerControlled, component::Transform>();
 	for(const auto &[entity_id, player, transform]: players.each())
 	{
-		const auto commands = process_input(player.player_id);
+		auto *old_commands = entities.try_get<component::control_scheme::FreeFly>(entity_id);
+		const auto commands = process_input(player.player_id, old_commands);
 		entities.emplace_or_replace<component::control_scheme::FreeFly>(entity_id, commands);
 	}
 
@@ -69,7 +70,7 @@ const FreeFlyBinds &FreeFlyControls::binds(uint32_t player_id) const
 	return _players[player_id];
 }
 
-FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id)
+FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id, const component::control_scheme::FreeFly *old_commands)
 {
 	assert(_players.size() > player_id);
 	if(player_id >= _players.size())
@@ -95,8 +96,14 @@ FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id)
 
 		cmds.look = binds.look.value();
 	}
-	else if(binds.look.is_infinite())
-		binds.look.set_infinite(false);
+	else
+	{
+		if(binds.look.is_infinite())
+			binds.look.set_infinite(false);
+
+		if(old_commands)
+			cmds.look = old_commands->look;
+	}
 
 	return cmds;
 }

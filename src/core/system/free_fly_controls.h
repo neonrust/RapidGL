@@ -44,7 +44,7 @@ public:
 	const FreeFlyBinds &binds(uint32_t player_id) const;
 
 private:
-	Commands process_input(uint32_t player_id);
+	Commands process_input(uint32_t player_id, const component::control_scheme::FreeFly *old_commands);
 
 private:
 	std::vector<FreeFlyBinds> _players;
