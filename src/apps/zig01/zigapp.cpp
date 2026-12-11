@@ -1297,6 +1297,9 @@ void ZigApp::render()
 
 void ZigApp::renderShadowMaps()
 {
+	// TODO: this should probably be implemented as an ECS system,
+	//   where the allocated slots are components, which then can be iterated over and rendered.
+
 	// render shadow-maps if light or meshes within its radius/frustum moved (the latter is TODO)
 	// TODO: move this stuff to a "shadow map renderer" ?
 
