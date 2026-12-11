@@ -612,7 +612,8 @@ glm::vec2 AxisBind2d::value() const
 
 		const auto center = glm::vec2(def.max/2u);
 		Input::setMousePosition(center);
-		_infinite.value += _infinite.scaler * (glm::vec2(glm::ivec2(pos) - glm::ivec2(center))) / glm::vec2(def.max);
+		const auto diff = pos - center;
+		_infinite.value += _infinite.scaler * diff / glm::vec2(def.max);
 
 		auto apply_limits = [](float &value, const auto limits, auto limit_mode) {
 			if(value <= limits.min)
