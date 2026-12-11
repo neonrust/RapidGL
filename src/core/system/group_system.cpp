@@ -3,6 +3,7 @@
 
 #include <chrono>
 using namespace std::chrono;
+using namespace std::literals;
 
 namespace RGL::system
 {
@@ -22,34 +23,48 @@ void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time
 	if(not enabled)
 		return;
 
+#if defined(_DEBUG)
 	static std::vector<int64_t> timings;
 	timings.resize(size());
 
 	const auto T0 = steady_clock::now();
-
+#endif
 	auto index = 0u;
 	for(const auto &system: *this)
 	{
 		if(system->enabled)
 		{
-			const auto T0 = steady_clock::now();
+#if defined(_DEBUG)
+			const auto t0 = steady_clock::now();
+#endif
+
 			system->update(entities, frame_time);
-			const auto T1 = steady_clock::now();
-			timings[index] = duration_cast<microseconds>(T1 - T0).count();
+
+#if defined(_DEBUG)
+			const auto t1 = steady_clock::now();
+			timings[index] = duration_cast<microseconds>(t1 - t0).count();
+#endif
 		}
 		else
 			timings[index] = -1;
 		++index;
 	}
 
+#if defined(_DEBUG)
 	const auto T1 = steady_clock::now();
 
-	if(T1 - T0 > 5ms)
+	if((T1 - T0) > 5ms)
 	{
 		index = 0;
+		auto iter = begin();
 		for(const auto &d: timings)
-			Log::debug("world| Updated system[{}]: {} µs", index++, d);
+		{
+			Log::debug("world| Updated system[{}] '{}': {} µs", index, (*iter)->name(), d);
+			++iter;
+			++index;
+		}
 	}
+#endif
 }
 
 } // RGL::system
