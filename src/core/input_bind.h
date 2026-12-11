@@ -132,6 +132,8 @@ public:
 	[[nodiscard]] float value() const;
 	[[nodiscard]] int_fast16_t rawValue() const;
 
+	float set_infinite_value(float value=0);  // returns old value
+
 	[[nodiscard]] bool triggered() const override;
 
 	void set_threshold(float threshold) { set_threshold(threshold, _thresholdDirection); };
@@ -164,8 +166,8 @@ private:
 		mutable float value { 0.f };
 		glm::uvec2 grab_pos { 0, 0 };
 		float scaler        { 1.f };
-		LimitMode           limit_mode;
-		struct { float min; float max; } limits;
+		LimitMode           limit_mode { LimitMode::Clamp };
+		struct { float min; float max; } limits { 0, 100 };
 	} _infinite;
 };
 
@@ -191,6 +193,8 @@ public:
 
 	[[nodiscard]] glm::vec2 value() const;
 	[[nodiscard]] glm::ivec2 rawValue() const;
+
+	glm::vec2 set_infinite_value(glm::vec2 value={0, 0});  // returns old value
 
 	[[nodiscard]] bool triggered() const override;
 
@@ -223,13 +227,13 @@ private:
 
 	struct {
 		bool enabled { false };
-		mutable glm::vec2 value;
+		mutable glm::vec2 value { 0 };
 		glm::uvec2    grab_pos;
-		glm::vec2     scaler;
-		LimitMode     limit_mode_x;
-		struct { float min; float max; } limits_x;
-		LimitMode     limit_mode_y;
-		struct { float min; float max; } limits_y;
+		glm::vec2     scaler { 1 };
+		LimitMode     limit_mode_x { LimitMode::Clamp };
+		struct { float min; float max; } limits_x { 0, 100 };
+		LimitMode     limit_mode_y { LimitMode::Clamp };
+		struct { float min; float max; } limits_y { 0, 100 };
 	} _infinite;
 };
 

@@ -417,6 +417,14 @@ int_fast16_t AxisBind1d::rawValue() const
 
 // ----------------------------------------------------------------------------
 
+float AxisBind1d::set_infinite_value(float value)
+{
+	std::swap(_infinite.value, value);
+	return value;
+}
+
+// ----------------------------------------------------------------------------
+
 bool AxisBind1d::triggered() const
 {
 	if(_thresholdDirection == ThresholdDirection::Greater)
@@ -440,7 +448,6 @@ bool AxisBind1d::set_infinite(bool enabled)
 	_infinite.enabled = enabled;
 	if(enabled)
 	{
-		_infinite.value = 0.f;
 		Input::setMouseCursorVisible(false); // optional?
 		Input::enableRawMouseMotion(true);
 		const auto pos = Input::mousePosition();
@@ -613,6 +620,7 @@ glm::vec2 AxisBind2d::value() const
 		const auto center = glm::vec2(def.max/2u);
 		Input::setMousePosition(center);
 		const auto diff = pos - center;
+		// Log::debug("infinite: {:.0f}", diff);
 		_infinite.value += _infinite.scaler * diff / glm::vec2(def.max);
 
 		auto apply_limits = [](float &value, const auto limits, auto limit_mode) {
@@ -678,6 +686,14 @@ glm::ivec2 AxisBind2d::rawValue() const
 
 // ----------------------------------------------------------------------------
 
+glm::vec2 AxisBind2d::set_infinite_value(glm::vec2 value)
+{
+	std::swap(_infinite.value, value);
+	return value;
+}
+
+// ----------------------------------------------------------------------------
+
 bool AxisBind2d::triggered() const
 {
 	const auto v = value();
@@ -697,12 +713,12 @@ bool AxisBind2d::set_infinite(bool enabled)
 	if(not Input::setMouseInfiniteMode(enabled))
 		return false; // unsupported or already in infinite mode (by another bind)
 
+
 	_infinite.enabled = enabled;
 	if(enabled)
 	{
 		const auto &def = std::get<MouseDef>(_axis);
 
-		_infinite.value = { 0.f, 0.f };
 		Input::setMouseCursorVisible(false);
 		Input::enableRawMouseMotion(true);
 		_infinite.grab_pos = Input::mousePosition();
@@ -779,7 +795,7 @@ AxisBind::LimitDef::LimitDef(std::string_view descriptor)
 
 		std::from_chars(descriptor.data() + dash + 1,  descriptor.data() + semi_colon, max);
 
-		mode = (semi_colon < descriptor.size() and descriptor.substr(semi_colon) == "wrap"sv)? LimitMode::Wrap: LimitMode::Clamp;
+		mode = (semi_colon + 1 < descriptor.size() and descriptor.substr(semi_colon + 1) == "wrap"sv)? LimitMode::Wrap: LimitMode::Clamp;
 	}
 }
 
