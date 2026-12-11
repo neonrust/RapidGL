@@ -12,6 +12,9 @@
 namespace RGL::system
 {
 
+static const auto s_speed_up_factor  = 5.f;
+static const auto s_slow_down_factor = .1f;
+
 FreeFlyControls::FreeFlyControls() :
 	EntitySystem("free_fly")
 {
@@ -42,7 +45,10 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 
 		if(v != glm::vec3(0))
 		{
-			const auto speed = 100.f * std::max(commands.faster * 5.f, commands.slower * 0.1f);
+			const auto default_speed = 100.f;
+			const auto speed = default_speed * glm::mix(1.f, s_speed_up_factor, commands.faster) * glm::mix(1.f, s_slow_down_factor, commands.slower);
+			// OR: std::pow(s_speed_up_factor, commands.faster)
+
 			// never faster than 'speed' (even diagonally)
 			velocity.value = glm::normalize(v) * speed;
 
