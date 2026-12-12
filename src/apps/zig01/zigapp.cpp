@@ -26,6 +26,8 @@
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/random.hpp>
+#include <glm/gtx/euler_angles.hpp>
+
 //#include "crawler_controller.h"
 #include "formatters_glm.h"   // IWYU pragma: keep
 #include "formatters_entt.h"  // IWYU pragma: keep
@@ -500,9 +502,20 @@ void ZigApp::init_app()
 		ents.emplace<RGL::component::Transform>(test_ent);
 		// TODO: draw some visual representation
 
-		auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
-		slog->log<RGL::component::control_scheme::FreeFly>("FREE FLY");
-		slog->log<RGL::component::VelocityIntent>("FREE FLY");
+		if (0) {
+			auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
+			// slog->log<RGL::component::control_scheme::FreeFly>("FREE FLY");
+			// slog->log<RGL::component::VelocityIntent>("FREE FLY");
+			// slog->log<RGL::component::OrientationIntent>([](auto entity_id, auto q) -> std::string {
+			// 	glm::vec3 angles;
+			// 	glm::extractEulerAngleYXZ(glm::mat4_cast(q.value), angles.x, angles.y, angles.z);
+			// 	return std::format("FREE FLY{}  ori:{},{}", entity_id, glm::degrees(angles.y), glm::degrees(angles.x));
+			// });
+			// slog->log<RGL::component::Transform>([](auto entity_id, auto tfm) -> std::string {
+			// 	const auto angles = tfm.orientation_yxz();
+			// 	return std::format("FREE FLY{}  pos: {}  ori:{:.0f},{:.0f}", entity_id, tfm.position(), glm::degrees(angles.y), glm::degrees(angles.x));
+			// });
+		}
 	}
 
 
