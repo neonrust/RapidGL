@@ -55,8 +55,8 @@ public:
 	[[nodiscard]] MouseButton mouse_button() const;
 	[[nodiscard]] std::pair<int, ControllerButton> controller_button() const;
 
-	[[nodiscard]] TriggerState triggered() const;
-	[[nodiscard]] inline operator bool () const { return triggered() != TriggerState::NotTriggered; };
+	[[nodiscard]] TriggerState is_triggered() const;
+	[[nodiscard]] inline operator bool () const { return is_triggered() != TriggerState::NotTriggered; };
 
 private:
 	void register_bind();
@@ -91,15 +91,15 @@ public:
 
 	[[nodiscard]] virtual size_t num_dimensions() const = 0;
 	[[nodiscard]] bool is1d() const { return num_dimensions() == 1; }
-	[[nodiscard]] bool is2d() const { return num_dimensions() == 1; }
+	[[nodiscard]] bool is2d() const { return num_dimensions() == 2; }
 
 	[[nodiscard]] AxisBind1d &as_1d();
 	[[nodiscard]] AxisBind2d &as_2d();
 
-	[[nodiscard]] virtual bool triggered() const = 0;
+	[[nodiscard]] virtual bool is_triggered() const = 0;
 
-	[[nodiscard]] operator bool () const { return triggered(); }
-	[[nodiscard]] bool hit_threshold() const { return triggered(); }
+	[[nodiscard]] operator bool () const { return is_triggered(); }
+	[[nodiscard]] bool hit_threshold() const { return is_triggered(); }
 
 	enum class LimitMode { Clamp, Wrap };
 
@@ -134,7 +134,7 @@ public:
 
 	float set_infinite_value(float value=0);  // returns old value
 
-	[[nodiscard]] bool triggered() const override;
+	[[nodiscard]] bool is_triggered() const override;
 
 	void set_threshold(float threshold) { set_threshold(threshold, _thresholdDirection); };
 	void set_threshold(float threshold, ThresholdDirection dir) { _threshold = threshold; _thresholdDirection = dir; }
@@ -196,7 +196,7 @@ public:
 
 	glm::vec2 set_infinite_value(glm::vec2 value={0, 0});  // returns old value
 
-	[[nodiscard]] bool triggered() const override;
+	[[nodiscard]] bool is_triggered() const override;
 
 	void set_threshold(glm::vec2 threshold) { set_threshold(threshold, _thresholdDirection); };
 	void set_threshold(glm::vec2 threshold, ThresholdDirection dir) { _threshold = threshold; _thresholdDirection = dir; };

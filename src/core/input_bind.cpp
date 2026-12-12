@@ -190,7 +190,7 @@ bool ActionBind::toggled_state(bool onPress) const
 
 // ----------------------------------------------------------------------------
 
-ActionBind::TriggerState ActionBind::triggered() const
+ActionBind::TriggerState ActionBind::is_triggered() const
 {
 	if(not is_bound())
 		return NotTriggered;
@@ -425,7 +425,7 @@ float AxisBind1d::set_infinite_value(float value)
 
 // ----------------------------------------------------------------------------
 
-bool AxisBind1d::triggered() const
+bool AxisBind1d::is_triggered() const
 {
 	if(_thresholdDirection == ThresholdDirection::Greater)
 		return value() >= _threshold;
@@ -694,7 +694,7 @@ glm::vec2 AxisBind2d::set_infinite_value(glm::vec2 value)
 
 // ----------------------------------------------------------------------------
 
-bool AxisBind2d::triggered() const
+bool AxisBind2d::is_triggered() const
 {
 	const auto v = value();
 	if(_thresholdDirection == ThresholdDirection::Greater)
