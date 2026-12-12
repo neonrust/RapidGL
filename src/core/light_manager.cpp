@@ -369,7 +369,7 @@ void LightManager::_connect_signals()
 	_signals[0] = _entities.on_construct<component::LightGeneral>().connect<&LightManager::_light_added>(this);
 	_signals[1] = _entities.on_destroy<  component::LightGeneral>().connect<&LightManager::_light_removed>(this);
 
-	_signals[3] = _entities.on_update<   component::Transform>().connect<&LightManager::_light_moved>(this);
+	_signals[3] = _entities.on_update<   component::Transform>  ().connect<&LightManager::_light_moved>(this);
 	_signals[2] = _entities.on_update<   component::LightGeneral>().connect<&LightManager::_general_changed>(this);
 	_signals[3] = _entities.on_update<   component::SpotLight>  ().connect<&LightManager::_spot_changed>(this);
 	_signals[3] = _entities.on_update<   component::RectLight>  ().connect<&LightManager::_rect_changed>(this);
@@ -546,6 +546,9 @@ void LightManager::_disc_changed(entt::registry &, entt::entity light_ent)
 void LightManager::_light_moved(entt::registry &, entt::entity light_ent)
 {
 	const auto light_id = LightID(light_ent);
+
+	if(not _id_to_index.contains(light_id))
+		return;
 
 	// Log::debug("{{{}}} _light_moved", light_id);
 	_set_dirty_id(light_id);
