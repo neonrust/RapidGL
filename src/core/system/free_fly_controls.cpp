@@ -35,7 +35,7 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 	{
 		const auto facing_dir = transform.direction();
 
-		component::VelocityIntent velocity;
+		component::VelocityIntent vel_intent;
 		// TODO: set/add acceleration
 		glm::vec3 v { 0 };
 		v += facing_dir * (commands.forward - commands.back);
@@ -50,10 +50,10 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 			// OR: std::pow(s_speed_up_factor, commands.faster)
 
 			// never faster than 'speed' (even diagonally)
-			velocity.value = glm::normalize(v) * speed;
-
-			entities.emplace_or_replace<decltype(velocity)>(entity_id, velocity);
+			vel_intent.value = glm::normalize(v) * speed;
 		}
+
+		entities.emplace_or_replace<decltype(vel_intent)>(entity_id, vel_intent);
 	}
 }
 

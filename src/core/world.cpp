@@ -13,7 +13,8 @@ World::World() :
 
 void World::update(std::chrono::nanoseconds frame_time)
 {
-	update(_entities, frame_time);
+	if(frame_time.count() > 0)
+		update(_entities, frame_time);
 }
 
 } // RGL
