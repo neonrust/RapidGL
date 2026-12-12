@@ -53,13 +53,35 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 	}
 
 	// 4. Velocity -> Transform
-	for(auto [entity_id, transform, velocity, params]: entities.view<component::Transform, component::Velocity, component::MovementParams>().each())
+	for(auto [entity_id, transform, params]: entities.view<component::Transform, component::MovementParams>().each())
 	{
 		bool clear_end_pos = false;
 
-		if(velocity.value != glm::vec3(0))
+		bool transform_updated = false;
+
+		if(auto *ori_intent = entities.try_get<component::OrientationIntent>(entity_id); ori_intent)
 		{
-			const auto distance = velocity.value * frame_time_f;
+			const auto current = transform.orientation();
+
+			auto target = ori_intent->value;
+			if(glm::dot(current, target) < 0)  // q and -q are the same rotation; pick the short way
+				target = -target;
+
+			if(params.max_turn_rate < 0)
+				transform.set_orientation(target);
+			else
+			{
+				const auto angle = glm::angle(glm::inverse(current) * target);
+				const auto max_step = params.max_turn_rate * frame_time_f;
+
+				transform.set_orientation(angle <= max_step? target: glm::slerp(current, target, max_step / angle));
+			}
+			transform_updated = true;
+		}
+
+		if(auto *velocity = entities.try_get<component::Velocity>(entity_id); velocity and velocity->value != glm::vec3(0))
+		{
+			const auto distance = velocity->value * frame_time_f;
 
 			auto position = transform.position() + distance;
 
@@ -69,11 +91,11 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 
 				const auto end = params.end_position.value();
 
-				if((velocity.value.x > 0 and position.x > end.x) or (velocity.value.x < 0 and position.x < end.x))
+				if((velocity->value.x > 0 and position.x > end.x) or (velocity->value.x < 0 and position.x < end.x))
 					position.x = end.x;
-				if((velocity.value.y > 0 and position.y > end.y) or (velocity.value.y < 0 and position.y < end.y))
+				if((velocity->value.y > 0 and position.y > end.y) or (velocity->value.y < 0 and position.y < end.y))
 					position.y = end.y;
-				if((velocity.value.z > 0 and position.z > end.z) or (velocity.value.z < 0 and position.z < end.z))
+				if((velocity->value.z > 0 and position.z > end.z) or (velocity->value.z < 0 and position.z < end.z))
 					position.z = end.z;
 
 				if(position == end)  // end position has been reached, clear 'end_position'
@@ -81,14 +103,14 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 			}
 
 			transform.set_position(position);
-
-			entities.replace<component::Transform>(entity_id, transform);
+			transform_updated = true;
 		}
 		else if(params.end_position.has_value())
 		{
 			transform.set_position(params.end_position.value());
 			// end position has been reached, clear 'end_position'
 			clear_end_pos = true;
+			transform_updated = true;
 		}
 
 		if(clear_end_pos)
@@ -96,6 +118,9 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 			params.end_position = std::nullopt;
 			entities.replace<component::MovementParams>(entity_id, params);
 		}
+
+		if(transform_updated)
+			entities.replace<component::Transform>(entity_id, transform);
 	}
 }
 

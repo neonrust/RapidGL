@@ -9,6 +9,9 @@
 
 #include <entt/entity/registry.hpp>
 
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/euler_angles.hpp>
+
 namespace RGL::system
 {
 
@@ -33,11 +36,10 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 	const auto cmd_agents = entities.view<component::control_scheme::FreeFly, component::Transform>();
 	for(const auto &[entity_id, commands, transform]: cmd_agents.each())
 	{
-		const auto facing_dir = transform.direction();
-
 		component::VelocityIntent vel_intent;
-		// TODO: set/add acceleration
+
 		glm::vec3 v { 0 };
+		const auto facing_dir = transform.direction();
 		v += facing_dir * (commands.forward - commands.back);
 		v += AXIS_Y * (commands.up - commands.down);
 		const auto right = glm::normalize(glm::conjugate(transform.orientation()) * AXIS_X);
@@ -54,6 +56,16 @@ void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chr
 		}
 
 		entities.emplace_or_replace<decltype(vel_intent)>(entity_id, vel_intent);
+
+
+		component::OrientationIntent ori_intent;
+		if(commands.look != glm::vec2{0})
+		{
+			const auto m = glm::eulerAngleXYZ(glm::radians(commands.look.y), glm::radians(commands.look.x), 0.f);
+			ori_intent.value = glm::quat_cast(m);
+		}
+
+		entities.emplace_or_replace<decltype(ori_intent)>(entity_id, ori_intent);
 	}
 }
 

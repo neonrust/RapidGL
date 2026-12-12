@@ -492,9 +492,10 @@ void ZigApp::init_app()
 		auto test_ent = ents.create();
 		ents.emplace<RGL::component::PlayerControlled>(test_ent, 0);
 		ents.emplace<RGL::component::MovementParams>(test_ent, RGL::component::MovementParams {
-																 .max_acceleration = 50.f,
-																 .max_speed = 100,
-																 .end_position = std::nullopt
+																   .max_acceleration = 50.f,
+																   .max_speed = 100,
+																   .max_turn_rate = -1,
+																   .end_position = std::nullopt,
 															   });
 		ents.emplace<RGL::component::Transform>(test_ent);
 		// TODO: draw some visual representation

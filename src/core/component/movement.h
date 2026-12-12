@@ -1,6 +1,9 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/gtc/quaternion.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/quaternion.hpp>       // glm::quat_identity
 
 #include <optional>
 
@@ -23,11 +26,17 @@ struct VelocityIntent
 {
 	glm::vec3 value { 0 };
 };
+struct OrientationIntent
+{
+	glm::quat value { glm::quat_identity<float, glm::defaultp>() };
+};
+
 
 struct MovementParams
 {
 	float max_acceleration { -1 };  // < 0: unlimited
 	float max_speed        { -1 };  // < 0: unlimited
+	float max_turn_rate    { -1 };  // < 0: unlimited
 
 	std::optional<glm::vec3> end_position; // caps each axis independently (i.e. like a 3d-corner)
 };
