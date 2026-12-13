@@ -3,6 +3,7 @@
 #include <cstdint>
 #include "frustum.h"
 
+#include <string>
 #include <glm/trigonometric.hpp>
 #include <glm/vec2.hpp>
 #include <glm/mat4x4.hpp>
@@ -22,8 +23,8 @@ namespace component
 
 struct CameraGeneral
 {
+	std::string name;
 	ViewProjection projection_type { ViewProjection::Perspective };
-
 };
 
 struct CameraViewport
