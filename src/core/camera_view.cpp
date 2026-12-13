@@ -4,6 +4,7 @@
 
 #include <entt/entity/registry.hpp>
 
+#include "constants.h"
 #include "shader.h"
 
 #include <string_view>
@@ -92,6 +93,26 @@ void CameraView::setUniforms(Shader &shader) const
 
 }
 
+const glm::vec3 &CameraView::directionVector() const
+{
+	if(_direction == glm::vec3{0})
+		_direction = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_Z);
+	return _direction;
+}
+
+const glm::vec3 &CameraView::rightVector() const
+{
+	if(_right == glm::vec3{0})
+		_right = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_X);
+	return _right;
+}
+
+const glm::vec3 &CameraView::upVector() const
+{
+	if(_up == glm::vec3{0})
+		_up = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_Y);
+	return _up;
+}
 
 
 } // RGL

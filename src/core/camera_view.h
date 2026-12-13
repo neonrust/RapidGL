@@ -30,6 +30,11 @@ public:
 
 	void setUniforms(Shader &shader) const;
 
+	[[nodiscard]] const glm::vec3 &directionVector() const;
+	[[nodiscard]] inline glm::vec3 forwardVector()   const { return -directionVector(); }
+	[[nodiscard]] const glm::vec3 &rightVector()     const;
+	[[nodiscard]] const glm::vec3 &upVector()        const;
+
 private:
 	component::Transform         _transform;
 	component::CameraPerspective _perspective;
@@ -37,6 +42,10 @@ private:
 	component::CameraMatrices    _matrices;
 	component::CameraFrustum     _frustum;
 	float                        _brightness { 0.f };
+
+	mutable glm::vec3 _direction { 0 };
+	mutable glm::vec3 _up        { 0 };
+	mutable glm::vec3 _right     { 0 };
 };
 
 } // RGL
