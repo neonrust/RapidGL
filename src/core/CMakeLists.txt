@@ -4,20 +4,21 @@ set(CORE_LIB_NAME "RapidGLCore" CACHE STRING "Name of the core library")
 
 # Add source files
 set(SOURCE_FILES_CORE
+	asset/animated_model.cpp
 	asset/asset_manager.cpp
 	asset/asset_manager_mesh.cpp
-	asset/animated_model.cpp
 	asset/material.cpp
 	asset/static_model.cpp
+	bounds.cpp
+	buffer.cpp
+	buffer_binds.h
 	component/transform.cpp
 	gui/font.cpp
 	gui/gui.cpp
 	gui/imgui_impl_glfw.cpp
 	gui/imgui_impl_opengl3.cpp
-	bounds.cpp
-	buffer.cpp
-	buffer_binds.h
 	camera.cpp
+	camera_view.cpp
 	control_map.cpp
 	core_app.cpp
 	filesystem.cpp
@@ -35,9 +36,9 @@ set(SOURCE_FILES_CORE
 	pp_bloom.cpp
 	pp_gaussian_blur.cpp
 	pp_gaussian_blur_fixed.cpp
-	pp_volumetrics.cpp
 	pp_mipmap_blur.cpp
 	pp_tonemapping.cpp
+	pp_volumetrics.cpp
 	rendertarget_2d.cpp
 	rendertarget_common.cpp
 	rendertarget_cube.cpp
@@ -73,19 +74,20 @@ set(HEADER_FILES_CORE
 	asset/asset_manager.h
 	asset/material.h
 	asset/static_model.h
+
 	component/animation.h
 	component/animation_set.h
 	component/bounds.h
 	component/camera.h
+	component/control_scheme/free_fly.h
 	component/input.h
-
 	component/light_directional.h
 	component/light_disc.h
 	component/light_general.h
 	component/light_point.h
-	component/light_spot.h
 	component/light_rect.h
 	component/light_sphere.h
+	component/light_spot.h
 	component/light_tube.h
 	component/material.h
 	component/model.h
@@ -93,17 +95,13 @@ set(HEADER_FILES_CORE
 	component/player_controlled.h
 	component/transform.h
 	component/trigger.h
-	component/control_scheme/free_fly.h
 
-	gui/font.h
-	gui/gui.h
-	gui/imgui_impl_glfw.h
-	gui/imgui_impl_opengl3.h
-	gui/imgui_impl_opengl3_loader.h
+	# trigger.h
 	bezier_spline.h
 	bounds.h
 	buffer.h
 	camera.h
+	camera_view.h
 	common.h
 	constants.h
 	container_types.h
@@ -120,13 +118,18 @@ set(HEADER_FILES_CORE
 	game_time.h
 	gl_lookup.h
 	gl_timer.h
+	gui/font.h
+	gui/gui.h
+	gui/imgui_impl_glfw.h
+	gui/imgui_impl_opengl3.h
+	gui/imgui_impl_opengl3_loader.h
 	hash_combine.h
-	hash_material.h
 	hash_mat4.h
+	hash_material.h
+	hash_quat.h
 	hash_vec2.h
 	hash_vec3.h
 	hash_vec4.h
-	hash_quat.h
 	input.h
 	input_bind.h
 	instance_attributes.h
@@ -146,9 +149,9 @@ set(HEADER_FILES_CORE
 	pp_bloom.h
 	pp_gaussian_blur.h
 	pp_gaussian_blur_fixed.h
-	pp_volumetrics.h
 	pp_mipmap_blur.h
 	pp_tonemapping.h
+	pp_volumetrics.h
 	rendertarget_2d.h
 	rendertarget_common.h
 	rendertarget_cube.h
@@ -162,21 +165,20 @@ set(HEADER_FILES_CORE
 	shader.h
 	shadow_atlas.h
 	skybox.h
-	system/entity_system.h
+	spatial_allocator.h
+	ssbo.h
+	stack_container.h
 	system/animation_system.h
 	system/camera_system.h
 	system/debug_logger_system.h
+	system/entity_system.h
 	system/free_fly_controls.h
 	system/group_system.h
 	system/movement_system.h
-	spatial_allocator.h
 	system_container.h
-	ssbo.h
-	stack_container.h
 	tag_file.h
 	texture.h
 	timer.h
-	# trigger.h
 	trigger_state.h
 	ubo.h
 	util.h

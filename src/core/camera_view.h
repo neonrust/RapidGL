@@ -36,7 +36,7 @@ private:
 	component::CameraViewport    _viewport;
 	component::CameraMatrices    _matrices;
 	component::CameraFrustum     _frustum;
-	float                        _brightness;
+	float                        _brightness { 0.f };
 };
 
 } // RGL
