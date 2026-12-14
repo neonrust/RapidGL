@@ -9,7 +9,7 @@
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/gtc/epsilon.hpp"
-#include "camera.h"
+#include "camera_view.h"
 #include "scene.h"
 #include "hash_mat4.h"
 
@@ -570,7 +570,7 @@ static constexpr std::array<glm::vec4, 8> s_frustum_corners_ndc = {
 	glm::vec4( 1,  1,  1,  1),
 };
 
-const ShadowAtlas::CSMParams &ShadowAtlas::update_csm_params(LightID light_id, const Camera &camera)//, float radius_uv)
+const ShadowAtlas::CSMParams &ShadowAtlas::update_csm_params(LightID light_id, const CameraView &camera)//, float radius_uv)
 {
 	auto found = _id_to_allocated.find(light_id);
 	if(found == _id_to_allocated.end())

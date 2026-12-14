@@ -18,7 +18,7 @@ namespace RGL
 {
 class LightManager;
 struct LightWrapper;
-class Camera;
+class CameraView;
 class Scene;
 struct QueryResult;
 
@@ -160,7 +160,7 @@ public:
 
 	// uploads the projections the slots were rendered with (see AtlasLight::set_projection())
 	void update_slots_ssbo();
-	const CSMParams &update_csm_params(LightID light_id, const Camera &camera);//, float radius_uv=0.5f);
+	const CSMParams &update_csm_params(LightID light_id, const CameraView &camera);//, float radius_uv=0.5f);
 	[[nodiscard]] inline const CSMParams &csm_params() const { return _csm_params; }
 
 	void clear();

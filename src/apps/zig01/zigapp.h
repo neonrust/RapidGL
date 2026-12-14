@@ -1,12 +1,10 @@
 #pragma once
 
 #include "core_app.h"
-#include "system/animation_system.h"
-#include "system/movement_system.h"
-#include "system/camera_system.h"
 
 #include "common.h"
-#include "camera.h"
+#include "camera_view.h"
+#include "entity_factory.h"
 #include "input_bind.h"
 #include "sample_window.h"
 #include "scene.h"
@@ -72,13 +70,13 @@ private:
     void PrecomputeIndirectLight    (const std::filesystem::path & hdri_map_filepath);
 	void PrecomputeBRDF             (const std::shared_ptr<RGL::RenderTarget::Texture2d>& rt);
 
-	void collectRelevantLights(const RGL::Camera &view);
-	void cullScene(const RGL::Camera &camera, RGL::QueryResult &pvs);
+	void collectRelevantLights(const RGL::CameraView &view);
+	void cullScene(const RGL::CameraView &CameraView, RGL::QueryResult &pvs);
 	void renderScene(const glm::mat4 &view_projection, RGL::Shader &shader, RGL::MaterialCtrl matCtrl=RGL::UseMaterials);
 	void renderDepth(const glm::mat4 &view_projection, RGL::RenderTarget::Texture2d &target, const glm::ivec4 &rect={0,0,0,0});
 	void renderShadowMaps();
 	void renderSceneShadow(const RGL::QueryResult &objects, uint16_t shadow_idx, uint_fast8_t slot_idx, bool dynamic_only=false);
-	void renderShading(const RGL::Camera &camera);
+	void renderShading(const RGL::CameraView &CameraView);
 	void renderLightGeometry();
 	void downloadAffectingLightSet();
 	void draw2d(const RGL::Texture &texture, BlendMode mode=BlendMode::Replace); // TODO: move to CoreApp
@@ -101,6 +99,7 @@ private:
 
 private:
 	RGL::World _world;
+	RGL::EntityFactory _factory;
 	RGL::LightManager _light_mgr;
 	ZigScene _scene;
 
@@ -112,7 +111,7 @@ private:
 	std::vector<LightIndex>   _lightsPvs;  // basically all lights within theoretical range
 	dense_map<uint32_t, std::tuple<std::shared_ptr<const RGL::StaticModel>, RGL::MaterialCSet, RGL::InstanceAttributes>> _lightModels;
 
-	RGL::Camera m_camera;
+	RGL::CameraView m_camera;
 	float m_camera_fov { 80.f };
 
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_env_cubemap_rt;
@@ -205,10 +204,6 @@ private:
     std::shared_ptr<RGL::Texture2D> m_ltc_mat_lut;
 	// std::shared_ptr<RGL::Texture2DArray> _csm_shadow_maps;
 	RGL::Texture3D _random_angles;
-
-	// RGL::system::CameraSystem _cameraSystem;
-	// RGL::system::MovementSystem _moveSystem;
-	// RGL::AnimationSystem _animSystem;
 
 	RGL::TriggerState _triggerState;
 

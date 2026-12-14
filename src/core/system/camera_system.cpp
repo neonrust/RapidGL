@@ -6,6 +6,7 @@
 
 #include "component/camera.h"
 #include "component/transform.h"
+#include "log.h"
 
 #include <entt/entity/registry.hpp>
 
@@ -19,6 +20,7 @@ CameraSystem::CameraSystem() :
 
 void CameraSystem::register_subscriptions(entt::registry &entities)
 {
+	entities.on_construct< component::CameraGeneral>().connect<&CameraSystem::_camera_added>(this);
 	entities.on_destroy< component::CameraGeneral>().connect<&CameraSystem::_camera_removed>(this);
 }
 
@@ -28,26 +30,52 @@ static glm::mat4 makeProjection(const component::CameraPerspective &persp, const
 
 void CameraSystem::update(entt::registry &entities, std::chrono::nanoseconds)
 {
-	// TODO: add support for ortho cameras
-
 	const auto cameras = entities.view<component::CameraGeneral, component::Transform, component::CameraPerspective, component::CameraViewport>();
 
 	for(const auto &[entity_id, general, transform, perspective, viewport]: cameras.each())
 	{
 		component::CameraMatrices mat;
+		// the base matrices
 		mat.view = inverseRigid(transform);
 		mat.projection = makeProjection(perspective, viewport);
 
+		// derived matrices
 		mat.view_projection = mat.projection * mat.view;
-
 		mat.inv_view = glm::inverse(mat.view);
 		mat.inv_projection = glm::inverse(mat.projection);
 		mat.inv_view_projection = glm::inverse(mat.view_projection);
-		entities.replace<component::CameraMatrices>(entity_id, mat);
+		entities.emplace_or_replace<component::CameraMatrices>(entity_id, mat);
 
 		auto frustum = makeFrustum(transform, perspective, viewport);
-		entities.replace<component::CameraFrustum>(entity_id, frustum);
+		entities.emplace_or_replace<component::CameraFrustum>(entity_id, frustum);
 	}
+
+	// TODO: also orthographic cameras
+
+}
+
+bool CameraSystem::set_active(std::string_view name)
+{
+	auto found = _name_to_id.find(name);
+	if(found == _name_to_id.end())
+		return false;
+
+	return set_active(found->second);
+}
+
+bool CameraSystem::set_active(entt::entity camera_id)
+{
+	if(not _id_to_name.contains(camera_id))
+	{
+		assert(false);
+		return false;
+	}
+
+	_active_camera = camera_id;
+
+	// TODO: add an 'ActiveCamera' component on the entity?
+
+	return true;
 }
 
 static glm::mat4 inverseRigid(const component::Transform &t)
@@ -95,9 +123,34 @@ static Frustum makeFrustum(const component::Transform &transform, const componen
 // 	return h;
 // }
 
-void CameraSystem::_camera_removed(entt::registry &, entt::entity entity_id)
+void CameraSystem::_camera_added(entt::registry &entities, entt::entity camera_ent)
 {
-	_hashes.erase(entity_id);
+	if(_id_to_name.empty())
+		_id_to_name.reserve(4);
+	if(_name_to_id.empty())
+		_name_to_id.reserve(4);
+
+	const auto &general = entities.get<component::CameraGeneral>(camera_ent);
+
+	if(_name_to_id.contains(general.name))
+	{
+		Log::error("cameras| name must be unique: '{}'", general.name);
+		assert(false);
+		return;
+	}
+
+	_id_to_name[camera_ent] = general.name;
+	_name_to_id[general.name] = camera_ent;
+}
+
+void CameraSystem::_camera_removed(entt::registry &entities, entt::entity camera_ent)
+{
+	_hashes.erase(camera_ent);
+
+	_id_to_name.erase(camera_ent);
+
+	const auto &general = entities.get<component::CameraGeneral>(camera_ent);
+	_name_to_id.erase(general.name);
 }
 
 

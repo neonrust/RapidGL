@@ -25,6 +25,8 @@ struct CameraGeneral
 {
 	std::string name;
 	ViewProjection projection_type { ViewProjection::Perspective };
+
+	float brightness;  // regulates `exposure`
 };
 
 struct CameraViewport

@@ -109,11 +109,11 @@ Volumetrics::operator bool () const
 		and _blue_noise;
 }
 
-void Volumetrics::setViewParams(const Camera &camera, float farPlane)   // TODO: View
+void Volumetrics::setViewParams(const CameraView &camera, float farPlane)   // TODO: View
 {
 	_camera = camera;
 	if(farPlane > 0)
-		_camera.setFarPlane(farPlane);
+		_far_plane = farPlane;
 }
 
 void Volumetrics::cull_lights()
@@ -125,7 +125,7 @@ void Volumetrics::cull_lights()
 	// TODO: only needed when camera / lights have moved (however, this is a very fast operation)
 
 	_camera.setUniforms(_select_shader);
-	_select_shader.setUniform("u_volumetric_max_distance"sv, _camera.farPlane());
+	_select_shader.setUniform("u_volumetric_max_distance"sv, _far_plane);
 	_select_shader.invoke();
 
 	// then assign lights to overlapping 2d tiles (groups of froxel columns)

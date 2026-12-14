@@ -1,7 +1,7 @@
 #include "skybox.h"
 
 #include "filesystem.h"
-#include "camera.h"
+#include "camera_view.h"
 #include "texture.h"
 
 #include <glm/vec3.hpp>
@@ -49,7 +49,7 @@ bool SkyBox::create()
 	return bool(*this);
 }
 
-void SkyBox::render(const Camera &camera, const TextureCube &texture)
+void SkyBox::render(const CameraView &camera, const TextureCube &texture)
 {
 	glEnable(GL_DEPTH_TEST);
 	glDepthMask(GL_FALSE);

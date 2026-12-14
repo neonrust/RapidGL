@@ -8,7 +8,7 @@
 namespace RGL
 {
 
-class Camera;
+class CameraView;
 class TextureCube;
 
 class SkyBox
@@ -22,7 +22,7 @@ public:
 	void setMipLevel(float level);
 	inline float mipLevel() const { return _mip_level; }
 
-	void render(const Camera &camera, const TextureCube &texture);
+	void render(const CameraView &camera, const TextureCube &texture);
 	void drawBox();
 
 	operator bool () const;

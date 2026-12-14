@@ -13,6 +13,7 @@ set(SOURCE_FILES_CORE
 	buffer.cpp
 	buffer_binds.h
 	component/transform.cpp
+	entity_factory.cpp
 	gui/font.cpp
 	gui/gui.cpp
 	gui/imgui_impl_glfw.cpp
@@ -109,6 +110,7 @@ set(HEADER_FILES_CORE
 	core_app.h
 	debug_output_gl.h
 	dynamic_tree.h
+	entity_factory.h
 	event_queue.h
 	filesystem.h
 	formatters_any.h

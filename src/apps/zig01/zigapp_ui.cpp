@@ -120,12 +120,12 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			const float heading_angle = std::acos(glm::clamp(glm::dot(AXIS_Z, fwd_xz), -1.f, 1.f));
 
 
-			ImGui::Text("     Yaw : %6.1f° Pitch : %5.1f°\n"
+			ImGui::Text("     Yaw :  ---- ° Pitch : ---- °\n"
 						"Position : %5.1f ; %5.1f ; %5.1f\n"
 						"Forward  : %5.2f ; %5.2f ; %5.2f   %5.1f°\n"
 						"Right    : %5.2f ; %5.2f ; %5.2f\n"
 						"Up       : %5.2f ; %5.2f ; %5.2f",
-						glm::degrees(m_camera.yaw()), glm::degrees(m_camera.pitch()),
+						// glm::degrees(m_camera.yaw()), glm::degrees(m_camera.pitch()),
 						cam_pos.x, cam_pos.y, cam_pos.z,
 						cam_fwd.x, cam_fwd.y, cam_fwd.z, glm::degrees(heading_angle),
 						cam_right.x, cam_right.y, cam_right.z,
@@ -286,9 +286,9 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 				m_tmo_pp.setAutomaticExposureEnabled(auto_exposure);
 			if(auto_exposure)
 			{
-				float brighrness = m_camera.brightness();
-				if(ImGui::SliderFloat("Lightocity",        &brighrness,             -5.f, 5.f, "%.1f"))
-					m_camera.setBrightness(brighrness);
+				// float brighrness = m_camera.brightness();
+				// if(ImGui::SliderFloat("Lightocity",        &brighrness,             -5.f, 5.f, "%.1f"))
+				// 	m_camera.setBrightness(brighrness);
 				auto lumaRange = m_tmo_pp.lumaRange();
 				if(ImGui::SliderFloat("Luma range (dark)", &lumaRange.x,            -20.f, 5.f))
 				{

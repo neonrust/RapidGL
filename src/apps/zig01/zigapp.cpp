@@ -1,6 +1,5 @@
 #include "zigapp.h"
 
-#include "component/movement.h"
 #include "filesystem.h"
 #include "gl_lookup.h"
 #include "hash_combine.h"
@@ -12,9 +11,11 @@
 #include "postprocess.h"
 #include "scene_loader.h"
 #include "system/free_fly_controls.h"
+#include "system/movement_system.h"
 #include "util.h"
 #include "gui/gui.h"   // IWYU pragma: keep
 
+#include "component/movement.h"
 #include "component/material.h"
 #include "component/player_controlled.h"
 #include "component/model.h"
@@ -22,6 +23,7 @@
 #include "component/light_general.h"
 #include "component//trigger.h"
 #include "system/animation_system.h"
+#include "system/camera_system.h"
 #include "system/debug_logger_system.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
@@ -31,7 +33,6 @@
 //#include "crawler_controller.h"
 #include "formatters_glm.h"   // IWYU pragma: keep
 #include "formatters_entt.h"  // IWYU pragma: keep
-#include "formatters_any.h"   // IWYU pragma: keep
 
 #include <memory>
 #include <chrono>
@@ -89,6 +90,7 @@ glm::mat3 make_common_space_from_direction(const glm::vec3 &direction)
 using namespace RGL;
 
 ZigApp::ZigApp() :
+	_factory(_world.entities()),
 	_light_mgr(_world.entities()),
 	_scene(_world.entities(), _light_mgr),
 	_shadow_atlas(8192, _light_mgr),
@@ -192,10 +194,10 @@ void ZigApp::init_app()
 	glCreateVertexArrays(1, &_empty_vao);
 
 	// Create camera
-	m_camera = Camera(m_camera_fov, 0.1f, 200);
-	m_camera.setSize(Window::width(), Window::height());
-	m_camera.setPosition({ 0.f, 0.f, 0.f });
-	m_camera.setOrientationEuler({0, 0, 0 });
+	// m_camera = Camera(m_camera_fov, 0.1f, 200);
+	// m_camera.setSize(Window::width(), Window::height());
+	// m_camera.setPosition({ 0.f, 0.f, 0.f });
+	// m_camera.setOrientationEuler({0, 0, 0 });
 	// shadow study: (shadowtest)
 	// m_camera.setPosition({ 4.1f, 0.4f, 4.9f });
 	// m_camera.setOrientationEuler({ 16.8f, -125.2f, 0 });
@@ -487,39 +489,27 @@ void ZigApp::init_app()
 						  .look =    AxisBind2d::createMousePositionBind({ 300.f, 300.f }, { "-180-180;wrap"sv, "-90-90"sv }),
 					  });
 	_world.add<RGL::system::MovementSystem>();
+	auto cam_sys = _world.add<RGL::system::CameraSystem>();
 	_world.add<RGL::AnimationSystem>(_world.entities());
 
-	{
-		auto &ents = _world.entities();
-		auto test_ent = ents.create();
-		ents.emplace<RGL::component::PlayerControlled>(test_ent, 0);
-		ents.emplace<RGL::component::MovementParams>(test_ent, RGL::component::MovementParams {
-																   .max_acceleration = 50.f,
-																   .max_speed = 100,
-																   .max_turn_rate = -1,
-																   .end_position = std::nullopt,
-															   });
-		ents.emplace<RGL::component::Transform>(test_ent);
-		// TODO: draw some visual representation
-
-		if (0) {
-			auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
-			// slog->log<RGL::component::control_scheme::FreeFly>("FREE FLY");
-			// slog->log<RGL::component::VelocityIntent>("FREE FLY");
-			// slog->log<RGL::component::OrientationIntent>([](auto entity_id, auto q) -> std::string {
-			// 	glm::vec3 angles;
-			// 	glm::extractEulerAngleYXZ(glm::mat4_cast(q.value), angles.x, angles.y, angles.z);
-			// 	return std::format("FREE FLY{}  ori:{},{}", entity_id, glm::degrees(angles.y), glm::degrees(angles.x));
-			// });
-			// slog->log<RGL::component::Transform>([](auto entity_id, auto tfm) -> std::string {
-			// 	const auto angles = tfm.orientation_yxz();
-			// 	return std::format("FREE FLY{}  pos: {}  ori:{:.0f},{:.0f}", entity_id, tfm.position(), glm::degrees(angles.y), glm::degrees(angles.x));
-			// });
-		}
-	}
-
-
 	loadScene(_sceneFile);
+
+	{
+		auto cam_ent = _factory.perspective_camera("fly", { Window::width(), Window::height() }, glm::radians(80.f), 0.1f, 200.f);
+
+		// TODO: draw some visual representation
+		cam_sys->set_active(cam_ent);
+
+		// attach free-fly controls
+		_world.entities().emplace<RGL::component::PlayerControlled>(cam_ent, 0);
+		_world.entities().emplace<RGL::component::MovementParams>(cam_ent, RGL::component::MovementParams {
+																			   .max_acceleration = 50.f,
+																			   .max_speed = 100,
+																			   .max_turn_rate = -1,
+																			   .end_position = std::nullopt,
+																		   });
+
+
 }
 
 void ZigApp::calculateShadingClusterGrid()
@@ -683,16 +673,6 @@ void ZigApp::update(nanoseconds frame_time)
 	// m_camera.update(frame_time); // TODO: remove, replaced by camera system
 	_world.update(frame_time);
 	//_crawler->update(entities(), frame_time);
-
-
-	// TODO: ideally, something like this:  (treating all systems the same)
-	// init:
-	// _world.add_system(_moveSystem);
-	// _world.add_system(_cameraSystem);
-	// per frame:
-	// _world.update(_entities, _frame_time);
-
-
 
 	_triggerState.check(m_camera.position(), m_camera.directionVector(), [&](auto entered_id) {
 		const auto &general = _world.entities().get<component::TriggerGeneral>(entered_id);
@@ -1065,7 +1045,12 @@ void ZigApp::render()
 
 	downloadAffectingLightSet();
 
-	m_camera.setFov(m_camera_fov);
+
+	const auto active_camera = std::dynamic_pointer_cast<RGL::system::CameraSystem>(_world.get("camera"))->active();
+	// TODO: fetch active camera components, replace `m_camera`
+
+	m_camera = CameraView::create(_world.entities(), active_camera);
+	// m_camera.setFov(m_camera_fov);
 
 
 	collectRelevantLights(m_camera);
@@ -1748,7 +1733,7 @@ void ZigApp::draw2d(const Texture &texture, const glm::uvec2 &top_left, const gl
 	// glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
-void ZigApp::cullScene(const Camera &view, QueryResult &pvs)
+void ZigApp::cullScene(const CameraView &view, QueryResult &pvs)
 {
 	const auto T0 = steady_clock::now();
 
@@ -1758,7 +1743,7 @@ void ZigApp::cullScene(const Camera &view, QueryResult &pvs)
 	m_cull_scene_time.add(duration_cast<microseconds>(steady_clock::now() - T0));
 }
 
-void ZigApp::collectRelevantLights(const Camera &view)
+void ZigApp::collectRelevantLights(const CameraView &view)
 {
 	const auto T0 = steady_clock::now();
 
@@ -1928,7 +1913,7 @@ void ZigApp::renderSceneShadow(const QueryResult &objects, uint16_t shadow_idx, 
 
 }
 
-void ZigApp::renderShading(const Camera &camera)
+void ZigApp::renderShading(const CameraView &camera)
 {
 	glDepthMask(GL_FALSE);
 	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
