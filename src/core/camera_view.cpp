@@ -93,6 +93,13 @@ void CameraView::setUniforms(Shader &shader) const
 
 }
 
+glm::mat4 CameraView::projectionTransform(float z_near, float z_far) const
+{
+	// if(_is_ortho)
+	// 	return glm::ortho(_left, _right, _bottom, _top, z_near, z_far);
+	return glm::perspectiveFov(_perspective.vertical_fov, float(_viewport.size.x), float(_viewport.size.y), z_near, z_far);
+}
+
 const glm::vec3 &CameraView::directionVector() const
 {
 	if(_direction == glm::vec3{0})

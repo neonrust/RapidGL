@@ -18,6 +18,8 @@ public:
 	static CameraView create(const entt::registry &entities, entt::entity camera_id);
 	static CameraView create(const Camera &camera);  // transitional, see below
 
+	[[nodiscard]] inline float brightness() const { return _brightness; }
+
 	[[nodiscard]] inline const glm::vec3 &position()            const { return _transform.position(); }
 	[[nodiscard]] inline const glm::mat4 &viewTransform()       const { return _matrices.view; }
 	[[nodiscard]] inline const glm::mat4 &projectionTransform() const { return _matrices.projection; }
