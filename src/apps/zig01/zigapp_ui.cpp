@@ -120,12 +120,13 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			const float heading_angle = std::acos(glm::clamp(glm::dot(AXIS_Z, fwd_xz), -1.f, 1.f));
 
 
-			ImGui::Text("     Yaw :  ---- ° Pitch : ---- °\n"
+			const auto pitchYaw = m_camera.pitchYaw();
+			ImGui::Text("     Yaw : %6.1f° Pitch : %5.1f°\n"
 						"Position : %5.1f ; %5.1f ; %5.1f\n"
 						"Forward  : %5.2f ; %5.2f ; %5.2f   %5.1f°\n"
 						"Right    : %5.2f ; %5.2f ; %5.2f\n"
 						"Up       : %5.2f ; %5.2f ; %5.2f",
-						// glm::degrees(m_camera.yaw()), glm::degrees(m_camera.pitch()),
+						glm::degrees(pitchYaw.first), glm::degrees(pitchYaw.second),
 						cam_pos.x, cam_pos.y, cam_pos.z,
 						cam_fwd.x, cam_fwd.y, cam_fwd.z, glm::degrees(heading_angle),
 						cam_right.x, cam_right.y, cam_right.z,

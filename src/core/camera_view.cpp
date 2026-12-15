@@ -121,5 +121,10 @@ const glm::vec3 &CameraView::upVector() const
 	return _up;
 }
 
+std::pair<float, float> CameraView::pitchYaw() const
+{
+	const auto angles = _transform.orientation_xyz();
+	return { angles.x, angles.y };
+}
 
 } // RGL

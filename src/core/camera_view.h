@@ -37,6 +37,8 @@ public:
 	[[nodiscard]] const glm::vec3 &rightVector()     const;
 	[[nodiscard]] const glm::vec3 &upVector()        const;
 
+	std::pair<float, float> pitchYaw() const;
+
 private:
 	component::Transform         _transform;
 	component::CameraPerspective _perspective;
