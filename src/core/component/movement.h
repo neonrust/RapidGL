@@ -34,9 +34,9 @@ struct OrientationIntent
 
 struct MovementParams
 {
-	float max_acceleration { -1 };  // < 0: unlimited
-	float max_speed        { -1 };  // < 0: unlimited
-	float max_turn_rate    { -1 };  // < 0: unlimited
+	float max_acceleration { std::numeric_limits<float>::infinity() };
+	float max_speed        { std::numeric_limits<float>::infinity() };
+	float max_turn_rate    { std::numeric_limits<float>::infinity() };
 
 	std::optional<glm::vec3> end_position; // caps each axis independently (i.e. like colliding with the inside of a 3d-corner)
 };
