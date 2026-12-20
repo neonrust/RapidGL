@@ -140,18 +140,6 @@ bool AssetManager::parseStaticScene(StaticModel &model, const aiScene *scene, co
 		index_count  += model.m_mesh_parts[idx].m_indices_count;
 	}
 
-	if(scene->mNumCameras > 0)
-	{
-		model._cameras.reserve(scene->mNumCameras);
-		for(auto idx = 0u; idx < scene->mNumCameras; ++idx)
-		{
-			auto *camera = scene->mCameras[idx];
-			assert(camera);
-			// TODO
-			Log::warning("parseStaticScene() Cameras not implemented");
-		}
-	}
-
 	// Reserve space for the vertex attributes and indices
 	vertex_data.positions.reserve(vertex_count);
 	vertex_data.texcoords.reserve(vertex_count);

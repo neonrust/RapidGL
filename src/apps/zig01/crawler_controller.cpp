@@ -1,14 +1,14 @@
 #include "crawler_controller.h"
 
 #include "formatters_glm.h"  // IWYU pragma: keep
-#include "constants.h"
-#include "component/movement.h"
+// #include "constants.h"
+// #include "component/movement.h"
 
 #include <entt/entity/registry.hpp>
 #include <input.h>
-#include <numbers>
+// #include <numbers>
 
-#include "game_time.h"
+// #include "game_time.h"
 
 using namespace std::chrono;
 using namespace std::literals;
@@ -231,7 +231,7 @@ void CrawlerController::update(entt::registry &entities, std::chrono::nanosecond
 				_facing = _animation.facing.next;
 
 			// _camera.lookAt(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
-			transform.set_direction(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
+			transform.look_at(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
 
 			_animation.type = GridAnimation::None;
 		}
@@ -243,7 +243,7 @@ void CrawlerController::update(entt::registry &entities, std::chrono::nanosecond
 			_binds.freeLook.set_infinite(false);
 
 			// _camera.lookAt(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
-			transform.set_direction(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
+			transform.look_at(transform.position() + s_camera_facing_dir[uint_fast8_t(_facing)] * _grid_size);
 
 			// TODO: releasing while looking far left/right should snap facing to nearest direction
 			//  also the "snap" shouldn't be instant, but instead a "very quick" animation, lika 20% of anormal turn tine
@@ -263,7 +263,7 @@ void CrawlerController::update(entt::registry &entities, std::chrono::nanosecond
 			target = glm::vec3(targetMatrix * glm::vec4(target, 1.f));
 
 			// _camera.lookAt(transform.position() + target);
-			transform.set_direction(transform.position() + target);
+			transform.look_at(transform.position() + target);
 		}
 	}
 */

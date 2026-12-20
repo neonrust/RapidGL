@@ -1,5 +1,9 @@
 #pragma once
 
+#include "bounds.h"
+#include "mesh_part.h"
+#include "material.h"
+
 #include <filesystem>
 #include <memory>
 
@@ -9,17 +13,14 @@
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
+#include <glad/glad.h>
 
-#include "bounds.h"
-#include "mesh_part.h"
-#include "material.h"
-#include "container_types.h"
-#include "camera.h"
 
 namespace RGL
 {
 
 class InstanceAttributes;
+class Shader;
 
 struct VertexData
 {
@@ -37,8 +38,6 @@ enum class DrawMode {
 	TRIANGLE_STRIP = GL_TRIANGLE_STRIP,
 	PATCHES        = GL_PATCHES
 };
-
-class Camera;
 
 class StaticModel
 {
@@ -98,9 +97,6 @@ public:
 	// virtual void AddTexture(const std::shared_ptr<Texture2D> & texture, Material::TextureType texture_type = Material::TextureType::ALBEDO, uint32_t mesh_id = 0);
 
 	void SetDrawMode(DrawMode mode) { m_draw_mode = mode; }
-
-	std::vector<std::string> cameraNames() const;
-	Camera &camera(std::string_view name);
 
 	// TODO: convert to factory function
 	virtual bool Load(const std::filesystem::path& filepath) { return false; }
@@ -162,7 +158,6 @@ protected:
 	bounds::AABB _aabb;
 	bounds::Sphere _sphere;
 	bool _ok;
-	string_map<std::unique_ptr<Camera>> _cameras;
 
 private:
 	void applyMaterial(uint_fast16_t material_index, Shader &shader, const MaterialCSet &materials) const;

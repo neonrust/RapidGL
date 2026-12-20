@@ -28,11 +28,6 @@ entt::entity EntityFactory::perspective_camera(std::string_view name, glm::uvec2
 {
 	auto camera_ent = _entities.create();
 
-	_entities.emplace<component::CameraGeneral>(camera_ent, component::CameraGeneral {
-																.name = std::string(name),
-																.projection_type = ViewProjection::Perspective,
-																.brightness = 1.f,
-															});
 	_entities.emplace<component::CameraViewport>(camera_ent, component::CameraViewport { .size = size });
 	_entities.emplace<component::CameraPerspective>(camera_ent, component::CameraPerspective {
 																	.vertical_fov = vertical_fov,
@@ -40,6 +35,12 @@ entt::entity EntityFactory::perspective_camera(std::string_view name, glm::uvec2
 																	.near = near,
 																	.far  = far,
 																});
+	// add general last, trigger in CameraSystem
+	_entities.emplace<component::CameraGeneral>(camera_ent, component::CameraGeneral {
+																.name = std::string(name),
+																.projection_type = ViewProjection::Perspective,
+																.brightness = 1.f,
+															});
 
 	_entities.emplace<component::Transform>(camera_ent, glm::mat4(1));
 

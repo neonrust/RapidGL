@@ -38,7 +38,7 @@ struct MovementParams
 	float max_speed        { -1 };  // < 0: unlimited
 	float max_turn_rate    { -1 };  // < 0: unlimited
 
-	std::optional<glm::vec3> end_position; // caps each axis independently (i.e. like a 3d-corner)
+	std::optional<glm::vec3> end_position; // caps each axis independently (i.e. like colliding with the inside of a 3d-corner)
 };
 
 } // RGL::component

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "camera.h"
 #include "scene.h"
 
 #include "input_bind.h"

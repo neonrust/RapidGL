@@ -6,10 +6,12 @@
 // #include "implot.h"
 
 #include "filesystem.h"
-#include "constants.h"
+#include "component/camera.h"
+#include "component/movement.h"
 #include "component/light_general.h"
 #include "component/light_spot.h"
 #include "component/transform.h"
+#include "system/camera_system.h"
 #include <ranges>
 
 #include "ImGuizmo.h"
@@ -115,20 +117,17 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			const auto cam_fwd   = m_camera.forwardVector();
 			const auto cam_right = m_camera.rightVector();
 			const auto cam_up    = m_camera.upVector();
-
-			const auto fwd_xz = glm::normalize(glm::vec3(cam_fwd.x, 0.f, cam_fwd.z));
-			const float heading_angle = std::acos(glm::clamp(glm::dot(AXIS_Z, fwd_xz), -1.f, 1.f));
-
-
-			const auto pitchYaw = m_camera.pitchYaw();
-			ImGui::Text("     Yaw : %6.1f° Pitch : %5.1f°\n"
-						"Position : %5.1f ; %5.1f ; %5.1f\n"
-						"Forward  : %5.2f ; %5.2f ; %5.2f   %5.1f°\n"
+			const auto cam_speed = glm::length(_world.entities().get<component::Velocity>(m_camera.entity_id()).value);
+			const auto pitchYaw  = m_camera.pitchYaw();
+			ImGui::Text("     Yaw : %6.1f° Pitch : %5.1f   N/F : %3.1f/%4.0f°\n"
+						"Position : %5.1f ; %5.1f ; %5.1f  Spd : %.1f\n"
+						"Forward  : %5.2f ; %5.2f ; %5.2f\n"
 						"Right    : %5.2f ; %5.2f ; %5.2f\n"
 						"Up       : %5.2f ; %5.2f ; %5.2f",
-						glm::degrees(pitchYaw.first), glm::degrees(pitchYaw.second),
-						cam_pos.x, cam_pos.y, cam_pos.z,
-						cam_fwd.x, cam_fwd.y, cam_fwd.z, glm::degrees(heading_angle),
+						glm::degrees(pitchYaw.second), glm::degrees(pitchYaw.first),
+						m_camera.nearPlane(), m_camera.farPlane(),
+						cam_pos.x, cam_pos.y, cam_pos.z, cam_speed,
+						cam_fwd.x, cam_fwd.y, cam_fwd.z,
 						cam_right.x, cam_right.y, cam_right.z,
 						cam_up.x, cam_up.y, cam_up.z);
 			ImGui::Text("PVS size : %lu", _cameraPvs.size());
@@ -136,8 +135,15 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 
 			ImGui::Checkbox("Draw AABB", &m_debug_draw_aabb);
 
+			m_camera_fov = m_camera.verticalFov();  // show the active camera's actual value
 			if(ImGui::SliderFloat("FOV", &m_camera_fov, 25.f, 150.f))
-				calculateShadingClusterGrid();
+			{
+				// render() regenerates the shading cluster grid when the projection changes
+				const auto active_camera = std::dynamic_pointer_cast<RGL::system::CameraSystem>(_world.get("camera"))->active();
+				_world.entities().patch<component::CameraPerspective>(active_camera, [this](auto &perspective) {
+					perspective.vertical_fov = glm::radians(m_camera_fov);
+				});
+			}
 			static float target_fps = static_cast<float>(1.0 / m_frame_time);
 			if(ImGui::SliderFloat("Target FPS", &target_fps, 5.f, 200.f))
 				m_frame_time = 1.f / target_fps;

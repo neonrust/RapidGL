@@ -24,7 +24,7 @@ void CameraSystem::register_subscriptions(entt::registry &entities)
 	entities.on_destroy< component::CameraGeneral>().connect<&CameraSystem::_camera_removed>(this);
 }
 
-static Frustum makeFrustum(const component::Transform &transform, const component::CameraPerspective &persp, const component::CameraViewport &viewport);
+static Frustum makeFrustum(const glm::mat4 &projection, const glm::mat4 &view, const component::Transform &transform);
 static glm::mat4 inverseRigid(const component::Transform &t);
 static glm::mat4 makeProjection(const component::CameraPerspective &persp, const component::CameraViewport &viewport);
 
@@ -46,8 +46,7 @@ void CameraSystem::update(entt::registry &entities, std::chrono::nanoseconds)
 		mat.inv_view_projection = glm::inverse(mat.view_projection);
 		entities.emplace_or_replace<component::CameraMatrices>(entity_id, mat);
 
-		auto frustum = makeFrustum(transform, perspective, viewport);
-		entities.emplace_or_replace<component::CameraFrustum>(entity_id, frustum);
+		entities.emplace_or_replace<component::CameraFrustum>(entity_id, makeFrustum(mat.projection, mat.view, transform));
 	}
 
 	// TODO: also orthographic cameras
@@ -78,9 +77,11 @@ bool CameraSystem::set_active(entt::entity camera_id)
 	return true;
 }
 
+// The camera's transform places it in the world (camera -> world), like any other entity;
+//   the view matrix is its inverse (world -> camera). Rigid (scale ignored), so no general inverse needed.
 static glm::mat4 inverseRigid(const component::Transform &t)
 {
-	const auto R = glm::mat4_cast(t.orientation());
+	const auto R = glm::mat4_cast(glm::conjugate(t.orientation()));
 	const auto T = glm::translate(glm::mat4(1), -t.position());
 
 	return R * T;
@@ -91,17 +92,11 @@ static glm::mat4 makeProjection(const component::CameraPerspective &persp, const
 	return glm::perspectiveFov(persp.vertical_fov, float(viewport.size.x), float(viewport.size.y), persp.near, persp.far);
 }
 
-static Frustum makeFrustum(const component::Transform &transform, const component::CameraPerspective &persp, const component::CameraViewport &viewport)
+static Frustum makeFrustum(const glm::mat4 &projection, const glm::mat4 &view, const component::Transform &transform)
 {
-	// calculate view frustum
 	component::CameraFrustum frustum;
-
-	const auto proj = glm::perspective(persp.vertical_fov, viewport.aspect(), persp.near, persp.far);
-	const auto R = glm::mat4_cast(transform.orientation());
-	const auto T = glm::translate(glm::mat4(1), -transform.position());
-	const auto view = R * T;
-
-	frustum.setFromView(proj, view, transform.position());
+	// 'forward' is needed by e.g. the portal check (room_portal.cpp)
+	frustum.setFromView(projection, view, transform.position(), transform.direction());
 
 	return frustum;
 }

@@ -448,7 +448,7 @@ void ZigApp::init_app()
 	PrecomputeIndirectLight(FileSystem::getResourcesPath() / "textures" / "skyboxes" / "IBL" / m_hdr_maps_names[m_current_hdr_map_idx]);
     PrecomputeBRDF(m_brdf_lut_rt);
 
-	calculateShadingClusterGrid();  // will also call prepareClusterBuffers()
+	calculateShadingClusterGrid();  // only to allocate the buffers; there's no camera yet (the grid is regenerated in render())
 
 	generateRandomAngles(_random_angles, 64);
 
@@ -475,20 +475,13 @@ void ZigApp::init_app()
 		Log::info("Loaded {} light geometries", _lightModels.size());
 	}
 
-	auto fly = _world.add<RGL::system::FreeFlyControls>();
-	fly->set_binds(0, {
-						  .forward = ActionBind(KeyCode::W, ActionBind::Hold),
-						  .back =    ActionBind(KeyCode::S, ActionBind::Hold),
-						  .left =    ActionBind(KeyCode::A, ActionBind::Hold),
-						  .right =   ActionBind(KeyCode::D, ActionBind::Hold),
-						  .up =      ActionBind(KeyCode::E, ActionBind::Hold),
-						  .down =    ActionBind(KeyCode::Q, ActionBind::Hold),
-						  .faster =  ActionBind(MouseButton::Mouse4, ActionBind::Hold),
-						  .slower =  ActionBind(KeyCode::LeftShift, ActionBind::Hold),
-						  .look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
-						  .look =    AxisBind2d::createMousePositionBind({ 300.f, 300.f }, { "-180-180;wrap"sv, "-90-90"sv }),
-					  });
-	_world.add<RGL::system::MovementSystem>();
+	auto sys_ctrls = _world.add_group("grp:controls");
+	auto sys_move  = _world.add_group("grp:movement");
+
+	auto fly = sys_ctrls->add<RGL::system::FreeFlyControls>();
+	// adding after "movement" guarantees it runs after all the "movement" systems
+	auto move_sys = _world.add<RGL::system::MovementSystem>();
+
 	auto cam_sys = _world.add<RGL::system::CameraSystem>();
 	_world.add<RGL::AnimationSystem>(_world.entities());
 
@@ -497,18 +490,44 @@ void ZigApp::init_app()
 	{
 		auto cam_ent = _factory.perspective_camera("fly", { Window::width(), Window::height() }, glm::radians(80.f), 0.1f, 200.f);
 
-		// TODO: draw some visual representation
+		auto fly_binds = RGL::system::FreeFlyBinds {
+			.forward = ActionBind(KeyCode::W, ActionBind::Hold),
+			.back =    ActionBind(KeyCode::S, ActionBind::Hold),
+			.left =    ActionBind(KeyCode::A, ActionBind::Hold),
+			.right =   ActionBind(KeyCode::D, ActionBind::Hold),
+			.up =      ActionBind(KeyCode::E, ActionBind::Hold),
+			.down =    ActionBind(KeyCode::Q, ActionBind::Hold),
+			.faster =  ActionBind(MouseButton::Mouse4, ActionBind::Hold),
+			.slower =  ActionBind(KeyCode::LeftShift, ActionBind::Hold),
+			.look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
+			.look =    AxisBind2d::createMousePositionBind({ 300.f, 300.f }, { "-180-180;wrap"sv, "-90-90"sv }),
+		};
+		fly->attach_player(_world.entities(), cam_ent, 0, fly_binds);
+		fly->set_params(_world.entities(), cam_ent, 10, 5);
+		move_sys->set_params(_world.entities(), cam_ent, 10 * 5, 100);
 		cam_sys->set_active(cam_ent);
 
-		// attach free-fly controls
-		_world.entities().emplace<RGL::component::PlayerControlled>(cam_ent, 0);
-		_world.entities().emplace<RGL::component::MovementParams>(cam_ent, RGL::component::MovementParams {
-																			   .max_acceleration = 50.f,
-																			   .max_speed = 100,
-																			   .max_turn_rate = -1,
-																			   .end_position = std::nullopt,
-																		   });
-
+#if 0
+		auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
+		// slog->log<RGL::component::CameraMatrices>([](auto entity_id, auto cm) -> std::string {
+		// 	return std::format("{} view: {}", entity_id, cm.view);
+		// });
+		// slog->log<RGL::component::CameraFrustum>([](auto entity_id, auto cf) -> std::string {
+		// 	return std::format("{} frustum: center={:.1f}", entity_id, cf.origin());
+		// });
+		// slog->log<RGL::component::control_scheme::FreeFly>("FREE FLY");
+		// slog->log<RGL::component::VelocityIntent>("FREE FLY");
+		// slog->log<RGL::component::OrientationIntent>([](auto entity_id, auto q) -> std::string {
+		// 	glm::vec3 angles;
+		// 	glm::extractEulerAngleYXZ(glm::mat4_cast(q.value), angles.x, angles.y, angles.z);
+		// 	return std::format("FREE FLY{}  ori:{},{}", entity_id, glm::degrees(angles.y), glm::degrees(angles.x));
+		// });
+		// slog->log<RGL::component::Transform>([](auto entity_id, auto tfm) -> std::string {
+		// 	const auto angles = tfm.orientation_yxz();
+		// 	return std::format("FREE FLY{}  pos: {}  ori:{:.0f},{:.0f}", entity_id, tfm.position(), glm::degrees(angles.y), glm::degrees(angles.x));
+		// });
+#endif
+	}
 
 }
 
@@ -596,6 +615,15 @@ void ZigApp::calculateShadingClusterGrid()
 		// }
 		prepareClusterBuffers();
 	}
+
+	/// Generate AABBs for clusters
+	// This needs to be re-done when the camera projection changes (e.g. fov), even if the cluster count stays the same
+	m_camera.setUniforms(*m_generate_clusters_shader);
+	m_generate_clusters_shader->setUniform("u_cluster_resolution"sv, m_cluster_resolution);
+	m_generate_clusters_shader->setUniform("u_cluster_size_ss"sv,    glm::uvec2(m_cluster_block_size));
+	m_generate_clusters_shader->setUniform("u_near_k"sv,             m_near_k);
+	m_generate_clusters_shader->setUniform("u_pixel_size"sv,         1.0f / glm::vec2(Window::width(), Window::height()));
+	m_generate_clusters_shader->invoke(size_t(std::ceil(float(m_cluster_count) / 1024.f)));
 }
 
 void ZigApp::prepareClusterBuffers()
@@ -605,15 +633,6 @@ void ZigApp::prepareClusterBuffers()
 	m_cluster_light_ranges_ssbo.resize(m_cluster_count);
 	m_cluster_all_lights_index_ssbo.resize(1 + m_cluster_count * CLUSTER_AVERAGE_LIGHTS); // all_lights_start_index, all_lights_index[]
 	m_cull_lights_args_ssbo.resize(1);
-
-	/// Generate AABBs for clusters
-	// This needs to be re-done when the camera projection changes (e.g. fov)
-	m_camera.setUniforms(*m_generate_clusters_shader);
-	m_generate_clusters_shader->setUniform("u_cluster_resolution"sv, m_cluster_resolution);
-	m_generate_clusters_shader->setUniform("u_cluster_size_ss"sv,    glm::uvec2(m_cluster_block_size));
-	m_generate_clusters_shader->setUniform("u_near_k"sv,             m_near_k);
-	m_generate_clusters_shader->setUniform("u_pixel_size"sv,         1.0f / glm::vec2(Window::width(), Window::height()));
-	m_generate_clusters_shader->invoke(size_t(std::ceil(float(m_cluster_count) / 1024.f)));
 
 	m_affecting_lights_bitfield_ssbo.clear();
 }
@@ -674,7 +693,8 @@ void ZigApp::update(nanoseconds frame_time)
 	_world.update(frame_time);
 	//_crawler->update(entities(), frame_time);
 
-	_triggerState.check(m_camera.position(), m_camera.directionVector(), [&](auto entered_id) {
+	// TODO: wrap in a "trigger system"
+	_triggerState.check(m_camera.position(), m_camera.forwardVector(), [&](auto entered_id) {
 		const auto &general = _world.entities().get<component::TriggerGeneral>(entered_id);
 		Log::debug("Trigger entered: {} '{}'", entered_id, general.name);
 		return true;
@@ -1050,7 +1070,14 @@ void ZigApp::render()
 	// TODO: fetch active camera components, replace `m_camera`
 
 	m_camera = CameraView::create(_world.entities(), active_camera);
-	// m_camera.setFov(m_camera_fov);
+
+	// the shading cluster grid depends on the projection (fov, near/far, aspect)
+	//   (also the first frame; there's no camera yet at init)
+	if(m_camera.projectionTransform() != m_cluster_projection)
+	{
+		m_cluster_projection = m_camera.projectionTransform();
+		calculateShadingClusterGrid();
+	}
 
 
 	collectRelevantLights(m_camera);

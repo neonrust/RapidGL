@@ -4,6 +4,9 @@
 #include <memory>
 #include <vector>
 
+#include <entt/fwd.hpp>
+
+
 namespace RGL::system
 {
 
@@ -12,12 +15,12 @@ class EntitySystem;
 class Container
 {
 public:
-	using ContainerT = std::vector<std::shared_ptr<system::EntitySystem>>;
-	using iterator = ContainerT::iterator;
-	using const_iterator = ContainerT::const_iterator;
+	using StorageT = std::vector<std::shared_ptr<system::EntitySystem>>;
+	using iterator = StorageT::iterator;
+	using const_iterator = StorageT::const_iterator;
 
 public:
-	inline Container() { _systems.reserve(4); }
+	Container(entt::registry &entities);
 
 	template<typename T, typename ...Args> requires std::is_base_of_v<system::EntitySystem, T>
 	std::shared_ptr<T> add(Args && ... args)
@@ -26,7 +29,12 @@ public:
 		add(s);
 		return s;
 	}
+	// void add_controls(std::shared_ptr<system::EntitySystem> system);
+	// void add_movement(std::shared_ptr<system::EntitySystem> system);
+	// void add_fx(std::shared_ptr<system::EntitySystem> system);
+
 	void add(std::shared_ptr<system::EntitySystem> system);
+
 	std::shared_ptr<system::EntitySystem> get(std::string_view name);
 
 	[[nodiscard]] inline size_t size()  const { return _systems.size(); }
@@ -41,9 +49,13 @@ public:
 	[[nodiscard]] inline const_iterator cbegin() const { return _systems.cbegin(); }
 	[[nodiscard]] inline const_iterator cend()   const { return _systems.cend(); }
 
+protected:
+	inline entt::registry &entities() { return _entities; }
+
 private:
-	ContainerT _systems;
+	StorageT _systems;
 	string_map<size_t> _nameToIdx;
+	entt::registry &_entities;
 };
 
 } // RGL::system

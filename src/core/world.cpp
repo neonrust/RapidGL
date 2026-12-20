@@ -6,7 +6,7 @@ namespace RGL
 {
 
 World::World() :
-	Group("world")
+	Group("world", _entities)
 {
 	reserve(32);
 }

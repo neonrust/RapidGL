@@ -520,26 +520,6 @@ void StaticModel::applyMaterial(uint_fast16_t material_index, Shader &shader, co
 // 	}
 // }
 
-std::vector<std::string> StaticModel::cameraNames() const
-{
-	std::vector<std::string> names;
-	names.reserve(_cameras.size());
-	for(const auto &[name, _]: _cameras)
-		names.push_back(name);
-	return names;
-}
-
-Camera &StaticModel::camera(std::string_view name)
-{
-	assert(_cameras.contains(name));
-	auto found = _cameras.find(name);
-	if(found != _cameras.end())
-		return *found->second;
-
-	static Camera sentinel;
-	return sentinel;
-}
-
 void StaticModel::CalcTangentSpace(VertexData& vertex_data)
 {
 	vertex_data.tangents.resize(vertex_data.positions.size());

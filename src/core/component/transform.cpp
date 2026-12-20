@@ -55,7 +55,8 @@ void Transform::set_orientation_zyx(const glm::vec3 &angles)
 
 void Transform::set_direction(const glm::vec3 &dir)
 {
-	set_orientation(glm::rotation(direction_reference, dir));
+	// shortest arc from 'direction_reference'; may introduce roll (use look_at() to control "up")
+	set_orientation(glm::rotation(direction_reference, glm::normalize(dir)));  // rotation() requires unit vectors
 }
 
 const glm::vec3 RGL::component::Transform::direction() const
@@ -119,8 +120,10 @@ const glm::mat4 &Transform::transform() const
 
 void Transform::look_at(const glm::vec3 &pos, const glm::vec3 &up)
 {
-	_orientation = glm::quat_cast(glm::lookAt(_position, pos, up));
-	_matrix_dirty = true;
+	// NOT glm::lookAt(); that's a view matrix (world -> camera), i.e. the inverse rotation
+	if(pos == _position)
+		return;
+	set_orientation(glm::quatLookAt(glm::normalize(pos - _position), up));  // direction() will point at 'pos'
 }
 
 } // RGL::component

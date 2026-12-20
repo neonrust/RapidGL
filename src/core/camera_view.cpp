@@ -1,7 +1,5 @@
 #include "camera_view.h"
 
-#include "camera.h" // transitional
-
 #include <entt/entity/registry.hpp>
 
 #include "constants.h"
@@ -13,9 +11,9 @@ using namespace std::literals;
 namespace RGL
 {
 
-CameraView CameraView::create(const entt::registry &entities, entt::entity camera_id)
+CameraView CameraView::create(const entt::registry &entities, entt::entity entity_id)
 {
-	auto general = entities.get<component::CameraGeneral>(camera_id);
+	auto general = entities.get<component::CameraGeneral>(entity_id);
 
 
 	if(general.projection_type == ViewProjection::Perspective)
@@ -25,7 +23,7 @@ CameraView CameraView::create(const entt::registry &entities, entt::entity camer
 																						component::CameraMatrices,
 																						component::CameraViewport,
 																						component::Transform
-																						>(camera_id);
+																						>(entity_id);
 		CameraView cv;
 		cv._transform = transform;
 		cv._perspective = perspective;
@@ -33,6 +31,7 @@ CameraView CameraView::create(const entt::registry &entities, entt::entity camer
 		cv._matrices = matrices;
 		cv._frustum = frustum;
 		cv._brightness = general.brightness;
+		cv._entity_id = entity_id;
 
 		return cv;
 	}
@@ -40,7 +39,7 @@ CameraView CameraView::create(const entt::registry &entities, entt::entity camer
 	assert(false); // orthographic cameras not implemented!
 	return CameraView{};
 }
-
+/*
 CameraView CameraView::create(const Camera &camera)
 {
 	// transitional
@@ -63,7 +62,7 @@ CameraView CameraView::create(const Camera &camera)
 
 	CameraView cv;
 
-	cv._transform   = component::Transform(mats.view);
+	cv._transform   = component::Transform(mats.inv_view);  // camera -> world (position + orientation)
 	cv._perspective = persp;
 	cv._viewport    = component::CameraViewport{
 		.size = camera.viewportSize(),
@@ -74,7 +73,7 @@ CameraView CameraView::create(const Camera &camera)
 
 	return cv;
 }
-
+*/
 void CameraView::setUniforms(Shader &shader) const
 {
 	// TODO: cache locations per shader?  (the shader itself already does caching)
@@ -103,28 +102,28 @@ glm::mat4 CameraView::projectionTransform(float z_near, float z_far) const
 const glm::vec3 &CameraView::directionVector() const
 {
 	if(_direction == glm::vec3{0})
-		_direction = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_Z);
+		_direction = -_transform.direction();
 	return _direction;
 }
 
 const glm::vec3 &CameraView::rightVector() const
 {
 	if(_right == glm::vec3{0})
-		_right = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_X);
+		_right = _transform.orientation() * AXIS_X;
 	return _right;
 }
 
 const glm::vec3 &CameraView::upVector() const
 {
 	if(_up == glm::vec3{0})
-		_up = glm::normalize(glm::conjugate(_transform.orientation()) * AXIS_Y);
+		_up = _transform.orientation() * AXIS_Y;
 	return _up;
 }
 
 std::pair<float, float> CameraView::pitchYaw() const
 {
-	const auto angles = _transform.orientation_xyz();
-	return { angles.x, angles.y };
+	const auto angles = _transform.orientation_yxz();  // yaw, pitch, roll
+	return { angles.y, angles.x };
 }
 
 } // RGL

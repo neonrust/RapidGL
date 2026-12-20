@@ -2,7 +2,6 @@
 #include "pp_volumetrics.h"
 
 #include "rendertarget_2d.h"
-#include "camera.h"
 #include "texture.h"
 #include "filesystem.h"
 

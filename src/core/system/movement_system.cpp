@@ -20,7 +20,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 
 	auto cap = [](glm::vec3 v, float max) -> glm::vec3 {
 		const auto len_sq = glm::dot(v, v);
-		if(max >= 0 and len_sq > max*max)
+		if(len_sq > max*max)
 			return v * max / std::sqrt(len_sq);
 		return v;
 	};
@@ -55,8 +55,6 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 	// 4. Velocity -> Transform
 	for(auto [entity_id, transform, params]: entities.view<component::Transform, component::MovementParams>().each())
 	{
-		bool clear_end_pos = false;
-
 		bool transform_updated = false;
 
 		if(auto *ori_intent = entities.try_get<component::OrientationIntent>(entity_id); ori_intent)
@@ -98,25 +96,15 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 				if((velocity->value.z > 0 and position.z > end.z) or (velocity->value.z < 0 and position.z < end.z))
 					position.z = end.z;
 
-				if(position == end)  // end position has been reached, clear 'end_position'
-					clear_end_pos = true;
+				if(position == end)  // reached end position, clear it
+				{
+					params.end_position = std::nullopt;
+					entities.replace<component::MovementParams>(entity_id, params);
+				}
 			}
 
 			transform.set_position(position);
 			transform_updated = true;
-		}
-		else if(params.end_position.has_value())
-		{
-			transform.set_position(params.end_position.value());
-			// end position has been reached, clear 'end_position'
-			clear_end_pos = true;
-			transform_updated = true;
-		}
-
-		if(clear_end_pos)
-		{
-			params.end_position = std::nullopt;
-			entities.replace<component::MovementParams>(entity_id, params);
 		}
 
 		if(transform_updated)
@@ -124,4 +112,30 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 	}
 }
 
-} // RGL
+void MovementSystem::set_params(entt::registry &entities, entt::entity entity_id, float max_speed, float max_acceleration, float max_turn_rate)
+{
+	assert(not std::isnan(max_speed) and not std::isnan(max_acceleration) and not std::isnan(max_turn_rate));
+
+	auto set_params = [&](auto &params) {
+		params.max_speed = max_speed;
+		if(max_acceleration >= 0) // i.e. not DONT_CARE
+			params.max_acceleration = max_acceleration;
+		if(max_turn_rate >= 0)
+			params.max_turn_rate = max_turn_rate;
+	};
+
+	auto *params = entities.try_get<component::MovementParams>(entity_id);
+	if(params)
+	{
+		set_params(*params);
+		entities.replace<component::MovementParams>(entity_id, *params);
+	}
+	else
+	{
+		component::MovementParams params;
+		set_params(params);
+		entities.emplace<component::MovementParams>(entity_id, params);
+	}
+}
+
+} // RGL::system

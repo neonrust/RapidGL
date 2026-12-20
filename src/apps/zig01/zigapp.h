@@ -112,7 +112,8 @@ private:
 	dense_map<uint32_t, std::tuple<std::shared_ptr<const RGL::StaticModel>, RGL::MaterialCSet, RGL::InstanceAttributes>> _lightModels;
 
 	RGL::CameraView m_camera;
-	float m_camera_fov { 80.f };
+	float m_camera_fov { 80.f };  // UI only; the camera entity's CameraPerspective is the real value
+	glm::mat4 m_cluster_projection { 0.f };  // the projection the shading cluster grid was last generated for
 
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_env_cubemap_rt;
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_irradiance_cubemap_rt;

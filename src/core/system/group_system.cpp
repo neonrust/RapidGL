@@ -8,14 +8,15 @@ using namespace std::literals;
 namespace RGL::system
 {
 
-Group::Group(std::string_view name) :
-	EntitySystem(name)
+Group::Group(std::string_view name, entt::registry &entities) :
+	EntitySystem(name),
+	Container(entities)
 {
 }
 
-std::shared_ptr<EntitySystem> Group::add_group(std::string_view name)
+std::shared_ptr<Group> Group::add_group(std::string_view name)
 {
-	return add<Group>(name);
+	return std::dynamic_pointer_cast<Group>(add<Group>(name, entities()));
 }
 
 void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time)
@@ -24,8 +25,7 @@ void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time
 		return;
 
 #if defined(_DEBUG)
-	static std::vector<int64_t> timings;
-	timings.resize(size());
+	std::vector<int64_t> timings(size());
 
 	const auto T0 = steady_clock::now();
 #endif

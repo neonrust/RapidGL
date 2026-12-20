@@ -5,18 +5,21 @@
 #include "component/camera.h"
 #include "component/transform.h"
 #include "frustum.h"
+#include "scene.h"
 
 namespace RGL
 {
 
-class Camera;
+// class Camera;
 class Shader;
 
 class CameraView
 {
 public:
-	static CameraView create(const entt::registry &entities, entt::entity camera_id);
-	static CameraView create(const Camera &camera);  // transitional, see below
+	static CameraView create(const entt::registry &entities, entt::entity entity_id);
+	// static CameraView create(const Camera &camera);
+
+	[[nodiscard]] entt::entity entity_id() const { return _entity_id; }
 
 	[[nodiscard]] inline float brightness() const { return _brightness; }
 
@@ -32,11 +35,12 @@ public:
 
 	void setUniforms(Shader &shader) const;
 
-	[[nodiscard]] const glm::vec3 &directionVector() const;
+	[[nodiscard]] const glm::vec3 &directionVector() const;  // NOTE: points backwards (view-space +Z), like Camera
 	[[nodiscard]] inline glm::vec3 forwardVector()   const { return -directionVector(); }
 	[[nodiscard]] const glm::vec3 &rightVector()     const;
 	[[nodiscard]] const glm::vec3 &upVector()        const;
 
+	// radians; pitch: positive = looking up, yaw: positive = turned left (counter-clockwise seen from above)
 	std::pair<float, float> pitchYaw() const;
 
 private:
@@ -46,6 +50,8 @@ private:
 	component::CameraMatrices    _matrices;
 	component::CameraFrustum     _frustum;
 	float                        _brightness { 0.f };
+
+	entt::entity _entity_id { NO_ENTITY_ID };
 
 	mutable glm::vec3 _direction { 0 };
 	mutable glm::vec3 _up        { 0 };

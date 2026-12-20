@@ -1,5 +1,6 @@
 #include "zig_scene.h"
 #include "component/trigger.h"
+#include "component/transform.h"
 
 
 using namespace RGL;

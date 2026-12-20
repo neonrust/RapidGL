@@ -1,6 +1,5 @@
 #pragma once
 
-#include "camera.h"
 #include "camera_view.h"
 #include "postprocess.h"
 #include "pp_gaussian_blur_fixed.h"

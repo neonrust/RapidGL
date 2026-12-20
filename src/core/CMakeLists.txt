@@ -18,7 +18,6 @@ set(SOURCE_FILES_CORE
 	gui/gui.cpp
 	gui/imgui_impl_glfw.cpp
 	gui/imgui_impl_opengl3.cpp
-	camera.cpp
 	camera_view.cpp
 	control_map.cpp
 	core_app.cpp
@@ -101,7 +100,6 @@ set(HEADER_FILES_CORE
 	bezier_spline.h
 	bounds.h
 	buffer.h
-	camera.h
 	camera_view.h
 	common.h
 	constants.h

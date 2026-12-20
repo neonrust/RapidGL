@@ -6,8 +6,19 @@
 namespace RGL::system
 {
 
+static constexpr auto s_reserve_default { 4u };
+
+Container::Container(entt::registry &entities) :
+	_entities(entities)
+{
+
+}
+
 void Container::add(std::shared_ptr<EntitySystem> system)
 {
+	if(empty())
+		reserve(s_reserve_default);
+
 	system->on_pre_add(*this);
 
 	assert(not _nameToIdx.contains(system->name()));
@@ -21,6 +32,7 @@ void Container::add(std::shared_ptr<EntitySystem> system)
 	_systems.push_back(system);
 
 	system->on_post_add(*this);
+	system->register_subscriptions(_entities);
 }
 
 std::shared_ptr<EntitySystem> Container::get(std::string_view name)
@@ -34,6 +46,7 @@ std::shared_ptr<EntitySystem> Container::get(std::string_view name)
 
 void Container::reserve(size_t n)
 {
+	_nameToIdx.reserve(4);
 	_systems.reserve(n);
 }
 
