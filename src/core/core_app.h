@@ -11,6 +11,18 @@
 namespace RGL
 {
 
+struct GPUInfo
+{
+	std::string description;
+	std::string driver_version;
+};
+
+struct GPUStats
+{
+	uint64_t total_memory;
+	uint64_t free_memory;
+};
+
 class CoreApp
 {
 public:
@@ -37,6 +49,9 @@ public:
 	inline AssetManager &assets() { return AssetManager::the(); }
 
 	bool take_screenshot(const std::string & filename);
+
+	GPUInfo gpu_info() const;
+	GPUStats gpu_stats() const;
 
 protected:
 	inline World &world() { return _world; };

@@ -116,14 +116,13 @@ void Window::createWindow(unsigned int width, unsigned int height, const std::st
 		std::exit(EXIT_FAILURE);
 	}
 
-	const GLubyte* vendor_name    = glGetString(GL_VENDOR);
-	const GLubyte* renderer_name  = glGetString(GL_RENDERER);
-	const GLubyte* driver_version = glGetString(GL_VERSION);
-	const GLubyte* glsl_version   = glGetString(GL_SHADING_LANGUAGE_VERSION);
+	const auto gpu_description = Window::gpuDescription();
+	const auto driver_version  = Window::gpuDriverVersion();
+	const auto gpu_mem = Window::gpuMemory();
 
-	Log::info("{} {}", (const char *)vendor_name, (const char *)renderer_name);
-	Log::info("Driver: {}", (const char *)driver_version);
-	Log::info("GLSL Version: {}", (const char *)glsl_version);
+	Log::info("GPU {}", gpu_description);
+	Log::info("GPU Driver: {}", driver_version);
+	Log::info("GPU Memory: {:.1f} of {:.1f} GB", float(gpu_mem.second >> 10)/1024.f, float(gpu_mem.first >> 10)/1024.f);
 
 	{
 		int groupCounts[3];
@@ -229,6 +228,54 @@ void Window::bindDefaultFramebuffer()
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	glViewport(0, 0, GLsizei(m_viewport_size.x), GLsizei(m_viewport_size.y));
+}
+
+std::pair<uint32_t, uint32_t> Window::gpuMemory()
+{
+	GLint totalKB { 0 };
+	GLint freeKB  { 0 };
+
+	if(GLAD_GL_NVX_gpu_memory_info)
+	{
+		glGetIntegerv(GL_GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX, &totalKB);
+		glGetIntegerv(GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX, &freeKB);
+	}
+	else if(GLAD_GL_ATI_meminfo)
+	{
+		GLint freeKB2 { 0 };
+		glGetIntegerv(GL_TEXTURE_FREE_MEMORY_ATI, &freeKB);
+		glGetIntegerv(GL_VBO_FREE_MEMORY_ATI, &freeKB2);
+		// there's no total :(
+		freeKB += freeKB2;
+	}
+	// else if(glfwExtensionSupported("GLX_MESA_query_renderer"))
+	// {
+// #if defined(__linux__)
+// 		const auto query = reinterpret_cast<QueryCurrentRendererIntegerMESA>(glfwGetProcAddress("glXQueryCurrentRendererIntegerMESA"));
+// 		unsigned int vram_mib = 0;
+// 		glXQueryCurrent(GLX_RENDERER_VIDEO_MEMORY_MESA, &totalKB);
+// 		totalKB << 10;
+// 	}
+#if defined(__windows__)
+	else
+	{
+		// DXGI_ADAPTER_DESC::DedicatedVideoMemory
+	}
+#endif
+
+	return { totalKB, freeKB };
+}
+
+std::string Window::gpuDescription()
+{
+	return reinterpret_cast<const char *>(glGetString(GL_RENDERER));
+}
+
+std::string Window::gpuDriverVersion()
+{
+	return std::format("{} (GLSL: {})",
+					   reinterpret_cast<const char *>(glGetString(GL_VERSION)),
+					   reinterpret_cast<const char *>(glGetString(GL_SHADING_LANGUAGE_VERSION)));
 }
 
 void Window::setViewportMatrix(size_t width, size_t height)

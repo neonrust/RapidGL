@@ -134,6 +134,24 @@ bool CoreApp::take_screenshot(const std::string & filename)
 	return ret;
 }
 
+GPUInfo CoreApp::gpu_info() const
+{
+	return GPUInfo{
+		.description = Window::gpuDescription(),
+		.driver_version = Window::gpuDriverVersion(),
+	};
+}
+
+GPUStats CoreApp::gpu_stats() const
+{
+	auto [total, free] = Window::gpuMemory();
+
+	return GPUStats {
+		.total_memory = total,
+		.free_memory = free,
+	};
+}
+
 int CoreApp::run_app()
 {
 	_is_running = true;
@@ -186,7 +204,7 @@ int CoreApp::run_app()
 
 			if (frame_counter >= 1.0)
 			{
-				_fps = uint32_t(1000.0 / double(frames));
+				_fps = uint32_t(1000.0 / float(frames));
 
 				frames = 0;
 				frame_counter = 0;

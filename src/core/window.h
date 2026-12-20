@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <string>
 
 #include <glad/glad.h>
@@ -10,39 +9,45 @@
 
 namespace RGL
 {
-    class Window final
-    {
-    public:
-        Window();
-        ~Window();
 
-        static void createWindow(unsigned int width, unsigned int height, const std::string & title);
-        static void endFrame();
+class Window
+{
+public:
+	Window();
+	~Window();
 
-        static int isCloseRequested();
-		
-		static uint32_t width();
-		static uint32_t height();
-		static glm::uvec2 center();
-		static glm::uvec2 size();
-		static float      aspectRatio();
-		static glm::mat4  viewportMatrix();
+	static void createWindow(unsigned int width, unsigned int height, const std::string & title);
+	static void endFrame();
 
-        static const std::string & getTitle();
+	static int isCloseRequested();
 
-        static void setVSync(bool enabled);
-        static void bindDefaultFramebuffer();
+	static uint32_t width();
+	static uint32_t height();
+	static glm::uvec2 center();
+	static glm::uvec2 size();
+	static float      aspectRatio();
+	static glm::mat4  viewportMatrix();
 
-    private:
-        static GLFWwindow * m_window;
-        static std::string  m_title;
-        static glm::mat4    m_viewport_matrix;
-        static glm::ivec2   m_window_pos;
-		static glm::uvec2   m_window_size;
-		static glm::uvec2   m_viewport_size;
+	static const std::string & getTitle();
 
-		static void setViewportMatrix(size_t width, size_t height);
+	static void setVSync(bool enabled);
+	static void bindDefaultFramebuffer();
 
-        static void framebuffer_size_callback(GLFWwindow * window, int width, int height);
-    };
-}
+	static std::pair<uint32_t, uint32_t> gpuMemory();
+	static std::string gpuDescription();
+	static std::string gpuDriverVersion();
+
+private:
+	static GLFWwindow * m_window;
+	static std::string  m_title;
+	static glm::mat4    m_viewport_matrix;
+	static glm::ivec2   m_window_pos;
+	static glm::uvec2   m_window_size;
+	static glm::uvec2   m_viewport_size;
+
+	static void setViewportMatrix(size_t width, size_t height);
+
+	static void framebuffer_size_callback(GLFWwindow * window, int width, int height);
+};
+
+} // RGL
