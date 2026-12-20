@@ -193,50 +193,6 @@ void ZigApp::init_app()
 
 	glCreateVertexArrays(1, &_empty_vao);
 
-	// Create camera
-	// m_camera = Camera(m_camera_fov, 0.1f, 200);
-	// m_camera.setSize(Window::width(), Window::height());
-	// m_camera.setPosition({ 0.f, 0.f, 0.f });
-	// m_camera.setOrientationEuler({0, 0, 0 });
-	// shadow study: (shadowtest)
-	// m_camera.setPosition({ 4.1f, 0.4f, 4.9f });
-	// m_camera.setOrientationEuler({ 16.8f, -125.2f, 0 });
-	// shadow study: (cathedral)
-	// m_camera.setPosition({ 10.6f, 0.4f, 8.3f });
-	// m_camera.setOrientationEuler({ 12.4f, 13.4f, 0 });
-	// rect light fog artifact study
-	// m_camera.setPosition({ -8.6f, 2.4f, 10.5f });
-	// m_camera.setOrientationEuler({ 3.f, -90.f, 0 });
-	// csm shadows study
-	// m_camera.setPosition({ 15.4f, 3.7f, 7.9f });
-	// m_camera.setOrientationEuler({ 9.f, -118.f, 0 });
-	// center cathedral
-	// m_camera.setPosition({ 0.f, 8.f, 0.f });
-	// m_camera.setOrientationEuler({ 0.f, -90.f, 0 });
-
-
-	// const auto mouseLookGrab = ScreenRect{ { 0, 0 }, { Window::width(), Window::height() } };
-	// _crawler = std::make_unique<CrawlerController>(m_camera, mouseLookGrab, 2.f);
-	// {
-	// 	auto &cc = _crawler->controls();
-	// 	cc.action("forward"sv).bind(KeyCode::E, ActionBind::Hold);
-	// 	cc.action("backward"sv).bind(KeyCode::D, ActionBind::Hold);
-	// 	cc.action("left"sv).bind(KeyCode::S, ActionBind::Hold);
-	// 	cc.action("right"sv).bind(KeyCode::F, ActionBind::Hold);
-	// 	cc.action("turn-left"sv).bind(KeyCode::W);
-	// 	cc.action("turn-right"sv).bind(KeyCode::R);
-	// 	cc.action("free-look-begin"sv).bind(MouseButton::Left);
-	// 	cc.action("free-look-end"sv).bind(MouseButton::Left, ActionBind::Release);
-	// 	cc.axis2d("free-look"sv).bind(MouseAxis2d::Position, { uint_fast16_t(Window::width()), uint_fast16_t(Window::height()) });
-	// 	_crawler->setWalkableQuery([](auto gp) -> bool {
-	// 		// TODO: check if grid position 'gp' is walkable
-	// 		(void)gp;
-	// 		return true;
-	// 	});
-
-	// 	cc.verify_bound();
-	// }
-
 	// m_light_counts_ubo.clear();
 	createLights();
 
