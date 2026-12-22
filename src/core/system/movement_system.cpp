@@ -79,31 +79,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 
 		if(auto *velocity = entities.try_get<component::Velocity>(entity_id); velocity and velocity->value != glm::vec3(0))
 		{
-			const auto distance = velocity->value * frame_time_f;
-
-			auto position = transform.position() + distance;
-
-			if(params.end_position.has_value())
-			{
-				// cap position at 'end_position', each axis separately
-
-				const auto end = params.end_position.value();
-
-				if((velocity->value.x > 0 and position.x > end.x) or (velocity->value.x < 0 and position.x < end.x))
-					position.x = end.x;
-				if((velocity->value.y > 0 and position.y > end.y) or (velocity->value.y < 0 and position.y < end.y))
-					position.y = end.y;
-				if((velocity->value.z > 0 and position.z > end.z) or (velocity->value.z < 0 and position.z < end.z))
-					position.z = end.z;
-
-				if(position == end)  // reached end position, clear it
-				{
-					params.end_position = std::nullopt;
-					entities.replace<component::MovementParams>(entity_id, params);
-				}
-			}
-
-			transform.set_position(position);
+			transform.set_position(transform.position() + velocity->value * frame_time_f);
 			transform_updated = true;
 		}
 
