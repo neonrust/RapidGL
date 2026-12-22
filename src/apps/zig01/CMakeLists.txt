@@ -4,13 +4,14 @@ set(DEMO_NAME "zig01")
 
 # Add source files
 set(SOURCE_FILES_EXE
+	grid_crawler_controls.cpp
 	grid_pos.cpp
+	main.cpp
 	scene_loader.cpp
+	zig_scene.cpp
 	zigapp.cpp
 	zigapp_debug_draw.cpp
 	zigapp_ui.cpp
-	zig_scene.cpp
-	main.cpp
 )
 
 # files that use C++26 reflection (-freflection)
@@ -20,10 +21,11 @@ set(REFLECTION_SRC
 
 # Add header files
 set(HEADER_FILES_EXE
+	grid_crawler_controls.h
 	grid_pos.h
 	scene_loader.h
-	zigapp.h
 	zig_scene.h
+	zigapp.h
 )
 
 
