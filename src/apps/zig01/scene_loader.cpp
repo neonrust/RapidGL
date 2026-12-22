@@ -17,6 +17,7 @@
 #include "light_manager.h"
 
 #include "zig_scene.h"
+#include "grid_pos.h"
 
 #include <variant>
 #include <chrono>
@@ -69,7 +70,7 @@ enum class Control
 	Axis
 };
 
-using prop_value_t = std::variant<float, int64_t, std::string, glm::vec4, RGL::GridPos>;
+using prop_value_t = std::variant<float, int64_t, std::string, glm::vec4, GridPos>;
 using prop_map_t = string_map<prop_value_t>;
 
 static glm::vec3 to_vec3(const prop_value_t &p)
@@ -79,10 +80,10 @@ static glm::vec3 to_vec3(const prop_value_t &p)
 	return { pv.x, pv.y, pv.z };
 }
 
-static RGL::GridPos to_grid(const prop_value_t &p)
+static GridPos to_grid(const prop_value_t &p)
 {
-	assert(std::holds_alternative<RGL::GridPos>(p));
-	return std::get<RGL::GridPos>(p);
+	assert(std::holds_alternative<GridPos>(p));
+	return std::get<GridPos>(p);
 }
 
 static std::string_view pop_word(std::string_view &buffer)

@@ -5,6 +5,7 @@ set(DEMO_NAME "zig01")
 # Add source files
 set(SOURCE_FILES_EXE
 	crawler_controller.cpp
+	grid_pos.cpp
 	scene_loader.cpp
 	zigapp.cpp
 	zigapp_debug_draw.cpp
@@ -21,6 +22,7 @@ set(REFLECTION_SRC
 # Add header files
 set(HEADER_FILES_EXE
 	crawler_controller.h
+	grid_pos.h
 	scene_loader.h
 	zigapp.h
 	zig_scene.h
