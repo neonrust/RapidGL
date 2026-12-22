@@ -31,9 +31,9 @@ inline ImVec2 operator + (const ImVec2 &A, const ImVec2 &B)
 	return { A.x + B.x, A.y + B.y };
 }
 
-inline ImVec2 operator * (const ImVec2 &A, float scale)
+inline ImVec2 operator * (const ImVec2 &A, float grid_size)
 {
-	return { A.x * scale, A.y * scale };
+	return { A.x * grid_size, A.y * grid_size };
 }
 
 inline ImVec2 operator / (const ImVec2 &A, float div)
