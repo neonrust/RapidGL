@@ -10,20 +10,18 @@
 #include "log.h"
 #include "postprocess.h"
 #include "scene_loader.h"
-#include "system/free_fly_controls.h"
-#include "system/movement_system.h"
 #include "util.h"
 #include "gui/gui.h"   // IWYU pragma: keep
 
-#include "component/movement.h"
 #include "component/material.h"
-#include "component/player_controlled.h"
 #include "component/model.h"
 #include "component/transform.h"
 #include "component/light_general.h"
 #include "component//trigger.h"
+#include "system/movement_system.h"
 #include "system/animation_system.h"
 #include "system/camera_system.h"
+#include "system/free_fly_controls.h"
 #include "system/debug_logger_system.h"
 
 #include <glm/gtc/matrix_inverse.hpp>

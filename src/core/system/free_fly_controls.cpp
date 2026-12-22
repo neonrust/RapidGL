@@ -1,8 +1,8 @@
 #include "free_fly_controls.h"
 
+#include "component/movement.h"
 #include "component/player_controlled.h"
 #include "component/transform.h"
-#include "component/control_scheme/free_fly.h"
 #include "constants.h"
 #include "log.h"
 
@@ -13,9 +13,6 @@
 namespace RGL::system
 {
 
-// 'look' is in degrees, in mouse terms: x = yaw (positive turns right), y = pitch (positive looks down).
-//   Turning right/looking down are negative rotations about +Y/+X, hence the negations.
-//   Yaw is about the world's Y; pitch about the (yawed) local X, i.e. no roll.
 static glm::quat look_orientation(glm::vec2 look)
 {
 	return glm::angleAxis(glm::radians(-look.x), AXIS_Y) * glm::angleAxis(glm::radians(-look.y), AXIS_X);
@@ -28,21 +25,21 @@ FreeFlyControls::FreeFlyControls() :
 
 void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds frame_time)
 {
-	const auto players = entities.view<component::PlayerControlled, component::Transform>();
-	for(const auto &[entity_id, player, transform]: players.each())
+	const auto fly_players = entities.view<component::PlayerControlled, component::Transform>();
+	for(const auto &[entity_id, player, transform]: fly_players.each())
 	{
-		auto *old_commands = entities.try_get<component::control_scheme::FreeFly>(entity_id);
+		auto *old_commands = entities.try_get<Commands>(entity_id);
 		const auto commands = process_input(player.player_id, old_commands);
-		entities.emplace_or_replace<component::control_scheme::FreeFly>(entity_id, commands);
+		entities.emplace_or_replace<Commands>(entity_id, commands);
 	}
 
-	const auto cmd_agents = entities.view<component::control_scheme::FreeFly, component::Transform>();
-	for(const auto &[entity_id, commands, transform]: cmd_agents.each())
+	const auto fly_agents = entities.view<Commands, component::Transform>();
+	for(const auto &[entity_id, commands, transform]: fly_agents.each())
 	{
 		component::VelocityIntent vel_intent;
 
 		glm::vec3 v { 0 };
-		v += transform.direction() * (commands.forward - commands.back);
+		v += transform.direction() * (commands.forward - commands.backward);
 		v += AXIS_Y * (commands.up - commands.down);
 		v += (transform.orientation() * AXIS_X) * (commands.right - commands.left);
 
@@ -76,10 +73,11 @@ void FreeFlyControls::attach_player(entt::registry &entities, entt::entity entit
 	_players[player_id].look.set_infinite_value(look);
 
 	entities.emplace_or_replace<component::PlayerControlled>(entity_id, player_id);
-	entities.emplace_or_replace<component::control_scheme::FreeFly>(entity_id, component::control_scheme::FreeFly{
-																				   .look = look,
-																			   });
-	std::ignore = entities.get_or_emplace<component::MovementParams>(entity_id);  // keep existing or create zero-value
+	entities.emplace_or_replace<Commands>(entity_id, Commands{
+														 .look = look,
+													 });
+	// keep existing or create zero-value
+	std::ignore = entities.get_or_emplace<component::MovementParams>(entity_id);
 }
 
 void FreeFlyControls::attach_player(entt::registry &entities, entt::entity entity_id, uint32_t player_id, const FreeFlyBinds &binds)
@@ -97,7 +95,7 @@ bool FreeFlyControls::detach_player(entt::registry &entities, entt::entity entit
 	const auto player_id = player_ctrl->player_id;
 	_players.erase(player_id);
 
-	entities.remove<component::PlayerControlled, component::control_scheme::FreeFly>(entity_id);
+	entities.remove<component::PlayerControlled, Commands>(entity_id);
 	return true;
 }
 
@@ -112,7 +110,7 @@ const FreeFlyBinds &FreeFlyControls::binds(uint32_t player_id) const
 
 	if(found == _players.end())
 	{
-		Log::warning("fly| No binds for player {} exist", player_id);
+		Log::warning("fly| No binds set for player {}", player_id);
 		static FreeFlyBinds _binds;
 		return _binds;
 	}
@@ -123,6 +121,7 @@ const FreeFlyBinds &FreeFlyControls::binds(uint32_t player_id) const
 void FreeFlyControls::set_params(entt::registry &entities, entt::entity entity_id, float speed, float faster_factor, float slower_factor)
 	// pre(speed > 0 and fast_factor > 0 and slow_factor > 0 and slow_factor < fast_factor)
 {
+	// TODO: this should be set as a component, specific to that entity, not global
 	assert(speed > 0);
 	assert(faster_factor > 0);
 	assert(slower_factor > 0);
@@ -133,17 +132,18 @@ void FreeFlyControls::set_params(entt::registry &entities, entt::entity entity_i
 	_slower_factor = std::abs(slower_factor);
 }
 
-FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id, const component::control_scheme::FreeFly *old_commands)
+FreeFlyControls::Commands FreeFlyControls::process_input(uint32_t player_id, const Commands *old_commands)
 {
-	assert(_players.size() > player_id);
-	if(player_id >= _players.size())
+	auto found = _players.find(player_id);
+	assert(found != _players.end());
+	if(found == _players.end())
 		return {};
 
-	auto &binds = _players[player_id];
+	auto &binds = found->second;
 
 	Commands cmds;
 	cmds.forward =     binds.forward? 1.f: 0.f;
-	cmds.back =        binds.back?    1.f: 0.f;
+	cmds.backward =        binds.back?    1.f: 0.f;
 	cmds.left =        binds.left?    1.f: 0.f;
 	cmds.right =       binds.right?   1.f: 0.f;
 	cmds.up =          binds.up?      1.f: 0.f;

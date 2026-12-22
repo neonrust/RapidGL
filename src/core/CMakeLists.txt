@@ -79,7 +79,6 @@ set(HEADER_FILES_CORE
 	component/animation_set.h
 	component/bounds.h
 	component/camera.h
-	component/control_scheme/free_fly.h
 	component/input.h
 	component/light_directional.h
 	component/light_disc.h
