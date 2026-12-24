@@ -240,9 +240,6 @@ private:
 	RGL::ActionBind _exit_shortcut;
 	RGL::ActionBind _debug_ui_shortcut;
 	RGL::ActionBind _screenshot_shortcut;
-	RGL::ActionBind _toggle_volumetrics_shortcut;
-	RGL::ActionBind _toggle_bloom_shortcut;
-	RGL::ActionBind _toggle_ao_shortcut;
 
 	float m_bloom_threshold;
 	float m_bloom_knee;

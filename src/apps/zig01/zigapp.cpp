@@ -107,9 +107,6 @@ ZigApp::ZigApp() :
 	_exit_shortcut(KeyCode::Escape),
 	_debug_ui_shortcut(KeyCode::Backtick),
 	_screenshot_shortcut(KeyCode::F12),
-	_toggle_volumetrics_shortcut(KeyCode::F),
-	_toggle_bloom_shortcut(KeyCode::B),
-	_toggle_ao_shortcut(KeyCode::O),
 	m_bloom_threshold     (1.5f),
 	m_bloom_knee          (0.1f),
 	m_bloom_intensity     (0.9f),
@@ -607,16 +604,6 @@ void ZigApp::input()
         else
 			Log::error("Failed screenshot [{}]", filename);
     }
-
-	if(_toggle_volumetrics_shortcut)
-		m_volumetrics_pp.setEnabled(not m_volumetrics_pp.enabled());
-	if(_toggle_bloom_shortcut)
-		m_bloom_pp.setEnabled(not m_bloom_pp.enabled());
-	if(_toggle_ao_shortcut)
-		m_gtao_pp.setEnabled(not m_gtao_pp.enabled());
-
-	// if (Input::wasKeyReleased(KeyCode::Space))
-	// 	m_animate_lights = !m_animate_lights;
 }
 
 void ZigApp::update(nanoseconds frame_time)
