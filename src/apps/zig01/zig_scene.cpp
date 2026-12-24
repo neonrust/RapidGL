@@ -9,15 +9,15 @@ ZigScene::ZigScene(entt::registry &entities, LightManager &lights) :
 	Scene(entities, lights),
 	_trigger_bvh(64u)
 {
-	_nameToTrigger.reserve(64u);
+	_name_to_trigger.reserve(64u);
 }
 
-entt::entity ZigScene::addTrigger(std::string_view name, const TriggerParams &params)
+entt::entity ZigScene::add_trigger(std::string_view name, const TriggerParams &params)
 {
-	assert(not _nameToTrigger.contains(name));
+	assert(not _name_to_trigger.contains(name));
 
 	const auto trigger_ent = entities().create();
-	_nameToTrigger[name] = trigger_ent;
+	_name_to_trigger[name] = trigger_ent;
 
 	if(const auto *aabb = std::get_if<bounds::AABB>(&params.shape); aabb != nullptr)
 	{
@@ -94,8 +94,8 @@ entt::entity ZigScene::addTrigger(std::string_view name, const TriggerParams &pa
 
 entt::entity ZigScene::trigger(std::string_view name) const
 {
-	auto found = _nameToTrigger.find(name);
-	if(found != _nameToTrigger.end())
+	auto found = _name_to_trigger.find(name);
+	if(found != _name_to_trigger.end())
 		return found->second;
 
 	return NO_ENTITY_ID;

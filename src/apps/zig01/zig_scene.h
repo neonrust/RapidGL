@@ -34,7 +34,7 @@ class ZigScene : public RGL::Scene
 public:
 	ZigScene(entt::registry &entities, RGL::LightManager &lights);
 
-	entt::entity addTrigger(std::string_view name, const TriggerParams &params);
+	entt::entity add_trigger(std::string_view name, const TriggerParams &params);
 	entt::entity trigger(std::string_view name) const;
 
 	dense_set<entt::entity> queryTriggers(const RGL::bounds::AABB &aabb);
@@ -55,7 +55,7 @@ private:
 	RGL::DynamicTree<entt::entity> _trigger_bvh;
 	// std::vector<std::pair<Plane, TriggerProxy>> _trigger_half_space;
 
-	string_map<entt::entity> _nameToTrigger;
+	string_map<entt::entity> _name_to_trigger;
 
 	dense_set<GridPos> _walkable;
 };
