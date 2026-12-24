@@ -3,6 +3,7 @@
 #include "scene.h"
 #include "bounds.h"
 #include "plane.h"
+#include "grid_pos.h"
 
 #include <entt/fwd.hpp>
 
@@ -39,6 +40,9 @@ public:
 	dense_set<entt::entity> queryTriggers(const RGL::bounds::AABB &aabb);
 
 
+	void add_walkable(const GridPos &pos);
+	[[nodiscard]] bool contains_walkable(const GridPos &pos);
+
 	// struct TriggerProxy
 	// {
 	// 	entt::entity trigger_ent;
@@ -52,4 +56,6 @@ private:
 	// std::vector<std::pair<Plane, TriggerProxy>> _trigger_half_space;
 
 	string_map<entt::entity> _nameToTrigger;
+
+	dense_set<GridPos> _walkable;
 };

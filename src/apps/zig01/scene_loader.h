@@ -48,5 +48,5 @@ private:
 	RGL::World &_world;
 	std::string_view _filename;
 
-	glm::vec3 _gridSize { 2, 2, 2 };
+	float _grid_size { 2.f };
 };

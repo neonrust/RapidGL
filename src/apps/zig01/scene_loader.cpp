@@ -308,14 +308,18 @@ static bool pop_bool(std::string_view &value)
 	return word == "1"sv or word == "y"sv or word == "t"sv or word == "yes"sv or word == "true"sv or word == "on"sv;
 }
 
+static GridPos pop_grid(std::string_view &value)
+{
+	GridPos grid;
+	grid.x = pop_number<int32_t>(value);
+	grid.y = pop_number<int32_t>(value);
+	grid.z = pop_number<int32_t>(value);
+
+	return grid;
+};
 glm::vec3 SceneLoader::pop_grid_pos(std::string_view &value) const
 {
-	glm::vec3 grid;
-	grid.x = float(pop_number<int32_t>(value));
-	grid.y = float(pop_number<int32_t>(value));
-	grid.z = float(pop_number<int32_t>(value));
-
-	return grid * _gridSize;
+	return pop_grid(value) * _grid_size;
 };
 static glm::vec2 pop_vec2(std::string_view &value)
 {
@@ -533,8 +537,8 @@ bool SceneLoader::read_config(RGL::tag_file &fp, ZigScene &)
 			const auto width = float(pop_number<uint32_t>(value));
 			const auto depth = float(pop_number<uint32_t>(value));
 			const auto height = width;
-			assert(width > 0 and depth > 0 and height > 0);
-			_gridSize = glm::vec3(width, height, depth);
+			assert(width > 0);// and depth > 0 and height > 0);
+			_grid_size = float(width);
 		}
 		else
 			unexpected_tag(fp, "config"sv);
@@ -1060,7 +1064,7 @@ bool SceneLoader::read_trigger(RGL::tag_file &fp, ZigScene &scene)
 		if(not name.empty())
 		{
 
-			scene.addTrigger(name, params);
+			scene.add_trigger(name, params);
 		}
 	};
 
@@ -1151,13 +1155,10 @@ bool SceneLoader::read_walkable(RGL::tag_file &fp, ZigScene &scene)
 {
 	// Log::debug("[{}:{}] read_walkable: {}", fp.file_path().filename().native(), fp.line_num(), fp.value());
 
-	glm::vec3 position(0);
-	RGL::bounds::AABB bounds;
+	GridPos grid_pos { 0 };
 
-
-	auto add_walkable = [&scene, &position]() {
-		Log::warning("Add walkable NOT IMPLEMENTED");
-		// scene.addWalkable(grid);
+	auto add_walkable = [&scene, &grid_pos]() {
+		scene.add_walkable(grid_pos);
 	};
 
 	while(fp)
@@ -1170,7 +1171,7 @@ bool SceneLoader::read_walkable(RGL::tag_file &fp, ZigScene &scene)
 			return false;
 		}
 		else if(tag == Property::Grid)
-			position = pop_grid_pos(value);
+			grid_pos = pop_grid(value);
 		else
 			unexpected_tag(fp, "walkable"sv);
 	}
