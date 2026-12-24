@@ -109,7 +109,8 @@ void Input::addUsage(KeyCode key)
 	{
 		++found->second;
 #if defined(_DEBUG)
-		Log::debug("bind| multiple active key binds for {}: {} instances", uint32_t(key), found->second);
+		// TODO: use reflection to get enum name
+		Log::debug("bind| multiple key binds for {}: {} instances", uint32_t(key), found->second);
 #endif
 	}
 	else
@@ -127,7 +128,8 @@ void Input::addUsage(MouseButton btn)
 	{
 		++found->second;
 #if defined(_DEBUG)
-		Log::debug("bind| multiple active mouse button binds for {}: {} instances", uint32_t(btn), found->second);
+		// TODO: use reflection to get enum name
+		Log::debug("bind| multiple mouse button binds for {}: {} instances", uint32_t(btn), found->second);
 #endif
 	}
 	else
@@ -145,7 +147,8 @@ void Input::addUsage(std::pair<int, ControllerButton> btn)
 	{
 		++found->second;
 #if defined(_DEBUG)
-		Log::debug("bind| multiple active controller button binds for {}.{}: {} instances", btn.first, uint32_t(btn.second), found->second);
+		// TODO: use reflection to get enum name
+		Log::debug("bind| multiple controller button binds for {}.{}: {} instances", btn.first, uint32_t(btn.second), found->second);
 #endif
 	}
 	else
