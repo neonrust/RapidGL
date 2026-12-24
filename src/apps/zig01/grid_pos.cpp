@@ -11,16 +11,16 @@ GridPos operator + (const GridPos &A, const GridPos &B)
 	};
 }
 
-GridDistance operator - (const GridPos &A, const GridPos &B)
+GridDiff operator - (const GridPos &A, const GridPos &B)
 {
-	return GridDistance{
+	return GridDiff{
 		A.x - B.x,
 		A.y - B.y,
 		A.z - B.z,
 	};
 }
 
-GridPos operator + (const GridPos &A, const GridDistance &D)
+GridPos operator + (const GridPos &A, const GridDiff &D)
 {
 	return GridPos{
 		A.x + D.x,
@@ -29,7 +29,7 @@ GridPos operator + (const GridPos &A, const GridDistance &D)
 	};
 }
 
-GridPos operator - (const GridPos &A, const GridDistance &D)
+GridPos operator - (const GridPos &A, const GridDiff &D)
 {
 	return GridPos{
 		A.x - D.x,
@@ -47,7 +47,7 @@ glm::vec3 operator * (const GridPos &G, float grid_size)
 	};
 }
 
-glm::vec3 operator * (const GridDistance &G, float grid_size)
+glm::vec3 operator * (const GridDiff &G, float grid_size)
 {
 	return {
 		float(G.x) * grid_size,
