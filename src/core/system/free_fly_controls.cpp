@@ -76,7 +76,7 @@ void FreeFlyControls::attach_player(entt::registry &entities, entt::entity entit
 	entities.emplace_or_replace<Commands>(entity_id, Commands{
 														 .look = look,
 													 });
-	// keep existing or create zero-value
+	// keep existing or create default
 	std::ignore = entities.get_or_emplace<component::MovementParams>(entity_id);
 }
 
