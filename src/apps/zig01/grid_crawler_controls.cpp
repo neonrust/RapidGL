@@ -4,6 +4,8 @@
 #include "component/player_controlled.h"
 #include "component/transform.h"
 #include "constants.h"
+#include "formatters_entt.h"
+#include "formatters_glm.h"
 #include "log.h"
 #include "game_time.h"
 
@@ -14,6 +16,9 @@
 
 using namespace std::literals;
 
+namespace crawler
+{
+
 enum class Facing : uint8_t
 {
 	North = 0,
@@ -22,58 +27,101 @@ enum class Facing : uint8_t
 	West
 };
 
-constexpr Facing s_turn_right_facing[] = {
-	Facing::East,  // fron north, etc
-	Facing::South,
-	Facing::West,
-	Facing::North,
-};
-constexpr Facing s_turn_left_facing[] = {
-	Facing::West,  // from north, etc
-	Facing::North,
-	Facing::East,
-	Facing::South,
-};
-constexpr GridDistance s_facing_step[] = {
-	{  0, 0, -1 }, // north, etc
-	{  1, 0,  0 },
-	{  0, 0,  1 },
-	{ -1, 0,  0 },
+enum class StepDir : int8_t
+{
+	None = -1,
+	Forward = 0,
+	Right,
+	Backward,
+	Left,
 };
 
+// direction of travel when moving forward in each Facing direction
+//   offset (wrapping) with `StepDir`
+constexpr GridDiff s_facing_direction[4] = {
+	{  0, 0, -1 }, // north
+	{  1, 0,  0 }, // east
+	{  0, 0,  1 }, // south
+	{ -1, 0,  0 }  // west
+};
+
+// which move direction is the result when facing `facing` direction and stepping in the relative `step_dir` direction.
+[[nodiscard]] static GridDiff step_move_dir(Facing facing, StepDir step_dir)
+{
+	return s_facing_direction[(uint8_t(facing) + uint8_t(step_dir)) % 4];
+}
+
+[[nodiscard]] static StepDir step_from_cmds(const GridCrawlerControls::Commands &cmds)
+{
+	using enum StepDir;
+
+	if(cmds.forward - cmds.backward > 0)
+		return Forward;
+	if(cmds.right - cmds.left > 0)
+		return Right;
+	else if(cmds.backward - cmds.forward > 0)
+		return Backward;
+	else if(cmds.left - cmds.right > 0)
+		return Left;
+	return None;
+}
+[[nodiscard]] static Facing turn_facing_from_cmds(Facing facing, const GridCrawlerControls::Commands &cmds)
+{
+	using enum Facing;
+
+	if(cmds.turn_left - cmds.turn_right > 0)
+		return Facing((4 + uint8_t(facing) - 1) % 4);  // same as +3  :)
+	else if(cmds.turn_right - cmds.turn_left > 0)
+		return Facing((uint8_t(facing) + 1) % 4);
+
+	return facing;
+}
 
 namespace component
 {
 
 struct GridCrawlerState        // logical state, always present
 {
-	GridPos pos;
+	GridPos position { 0, 0, 0 };
 	Facing  facing  { Facing::North };
 };
 struct GridMove
 {
-	GridPos to_pos;
+	GridPos to_position;
 	Facing  to_facing;
 
 	RGL::seconds_f elapsed  { 0 };
 	RGL::seconds_f duration { 0 };
 };
 
+bool GridCrawlCommands::any_move() const
+{
+	// return true, if a move key is pressed, and only one
+	const auto num_pressed = 0
+		+ (forward    > 0? 1: 0)
+		+ (backward   > 0? 1: 0)
+		+ (left       > 0? 1: 0)
+		+ (right      > 0? 1: 0)
+		+ (turn_left  > 0? 1: 0)
+		+ (turn_right > 0? 1: 0);
+	return num_pressed == 1;
+}
+
 }
 
 // Bézier blending (a.k.a. S-curve, I think)
-static float smoothstep(float t)
+[[nodiscard]] static float smoothstep(float t)
 {
 	return t * t * (3.f - 2.f*t);
 }
 
 // Y-up; north = -Z; turning right is negative about +Y (same sign as look_orientation's -look.x)
-static float facing_yaw(Facing facing)
+[[nodiscard]] static float facing_yaw(Facing facing)
 {
 	return -float(facing) * glm::half_pi<float>();
 }
 
-static glm::quat look_orientation(glm::vec2 look)
+[[nodiscard]] static glm::quat look_orientation(glm::vec2 look)
 {
 	return glm::angleAxis(glm::radians(-look.x), AXIS_Y) * glm::angleAxis(glm::radians(-look.y), AXIS_X);
 }
@@ -82,6 +130,8 @@ GridCrawlerControls::GridCrawlerControls(float grid_size) :
 	EntitySystem("crawler"),
 	_grid_size(grid_size)
 {
+	_map.is_walkable_path = [](auto, auto) { return true; };
+	_map.confirm_move     = [](auto) {};
 }
 
 void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds frame_time)
@@ -95,20 +145,20 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 		const auto commands = process_input(player.player_id, old_commands);
 		entities.emplace_or_replace<Commands>(entity_id, commands);
 
-		// TODO: set GridCrawler component to the intended target grid (step) or target yaw
-		if((commands.any_move() or commands.look_enable) and not entities.try_get<component::GridMove>(entity_id))
-		{
-			if(commands.any_move())
-			{
-				const auto is_left = commands.turn_left > 0;
+		const auto any_move = commands.any_move();
 
-				if(is_left or commands.turn_right > 0)
+		if((any_move or commands.look_enable) and not entities.try_get<component::GridMove>(entity_id))
+		{
+			if(any_move)
+			{
+				const auto is_turn_left = commands.turn_left > 0;
+
+				if(is_turn_left or commands.turn_right > 0)
 				{
-					const auto &next_facing_table = is_left? s_turn_left_facing: s_turn_right_facing;
-					const auto to_facing = next_facing_table[uint8_t(crawler.facing)];
+					const auto to_facing = turn_facing_from_cmds(crawler.facing, commands);
 
 					component::GridMove crawl {
-						.to_pos = crawler.pos,
+						.to_position = crawler.position,
 						.to_facing = to_facing,
 						.elapsed  = RGL::seconds_f(0),
 						.duration = params.turn_duration,
@@ -117,10 +167,13 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 				}
 				else
 				{
-					const auto to_pos = crawler.pos + s_facing_step[uint8_t(crawler.facing)];
+					const auto step_dir = step_from_cmds(commands);
+					assert(step_dir != StepDir::None);
+					const auto step_move = step_move_dir(crawler.facing, step_dir);
+					const auto to_pos = crawler.position + step_move;
 
 					component::GridMove crawl {
-						.to_pos = to_pos,
+						.to_position = to_pos,
 						.to_facing = crawler.facing,
 						.elapsed  = RGL::seconds_f(0),
 						.duration = params.step_duration,
@@ -137,44 +190,87 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 	}
 
 	const auto crawlers = entities.view<component::GridCrawlerState, RGL::component::Transform>();
-	for(const auto &[entity_id, crawler, transform]: crawlers .each())
+	for(const auto &[entity_id, crawler, transform]: crawlers.each())
 	{
-		auto   pos = crawler.pos * _grid_size;
+		auto   pos = crawler.position * _grid_size;
 		float  yaw = facing_yaw(crawler.facing);
 
-		if(auto *move = entities.try_get<component::GridMove>(entity_id))
+		if(auto *move_ = entities.try_get<component::GridMove>(entity_id); move_)
 		{
-			const bool is_move = move->to_pos != crawler.pos;
-			const bool is_turn = move->to_facing != crawler.facing;
+			auto &move = *move_;
 
-			bool turn_xor_move = is_move != is_turn;  // not both
-
-			// since `GridMove` can be created by anyone (e.g. AI), it needs to be validated
-			const auto valid_move = turn_xor_move and is_move and is_valid_move(crawler.pos, move->to_pos);
-			assert(valid_move);
-			if(valid_move)
+			const bool is_move = move.to_position != crawler.position;
+			const bool is_turn = move.to_facing != crawler.facing;
+			// can never be both
+			assert(not (is_move and is_turn));
+			if(is_move and is_turn)
 			{
-				// TODO: announce the move to the map; the agent will be moved instantly to the new grid
+				Log::warning("crawl| entity {}, illegal GridMove (both turn and step)", entity_id);
+				entities.remove<component::GridMove>(entity_id);
+				continue;
+			}
 
-				move->elapsed += frame_time;
-				const float t = std::min(1.f, float(move->elapsed / move->duration));
-				pos = glm::mix(pos, move->to_pos * _grid_size, t);
+			// TODO: store 'start' in `GridMove` and compute `elapsed` on the fly
+			//   that way, we don't need to update the `GridMove` component every time
+			//   (and GridCrawlerControls needs to keep track of `now`)
+			move.elapsed += frame_time;
+			const float t = std::min(1.f, float(move.elapsed / move.duration));
+			bool update_move { false };
 
-				if(move->to_facing != crawler.facing)
+			if(is_move)
+			{
+				// since `GridMove` can be created by anyone (e.g. AI), it needs to be validated
+				if(is_valid_move(crawler.position, move.to_position))
 				{
-					const float t_smooth = smoothstep(t);
-					yaw = glm::mix(yaw, facing_yaw(move->to_facing), t_smooth);
-				}
+					// announce the move to the map; the agent will be moved instantly to the new grid
+					//   validate & move should probably be one, atomic operation
+					_map.confirm_move(move.to_position);
 
-				if(t == 1.f)  // we've arrived
+					pos = glm::mix(pos, move.to_position * _grid_size, t);
+					update_move = true;
+				}
+				else
+				{
 					entities.remove<component::GridMove>(entity_id);
+					// but still write the `VelocityIntent` below
+				}
+			}
+			else if(is_turn)
+			{
+				// ease in & out
+				const float t_smooth = smoothstep(t);
+				auto to_yaw = facing_yaw(move.to_facing);
+				// turn the shortest direction
+				to_yaw = yaw + std::remainder(to_yaw - yaw, glm::two_pi<float>());
+
+				yaw = glm::mix(yaw, to_yaw, t_smooth);
+
+				update_move = true;
 			}
 			else
 				entities.remove<component::GridMove>(entity_id);
-		}
-		// if there's no `GridMove`, the agent should be non-moving, write velocity intent = 0 ?
 
-		const auto velocity = (pos - transform.position()) / frame_time_f;
+			if(t == 1.f)  // we've arrived
+			{
+				// update our state
+				if(is_move)
+					crawler.position = move.to_position;
+				else if(is_turn)
+					crawler.facing = move.to_facing;
+				entities.replace<component::GridCrawlerState>(entity_id, crawler);
+
+				entities.remove<component::GridMove>(entity_id);
+
+				// TODO: confirm new position to map?
+			}
+			else if(update_move)
+				entities.replace<component::GridMove>(entity_id, move);
+			else
+				entities.replace<component::GridMove>(entity_id, move);
+		}
+
+		const auto diff = pos - transform.position();
+		const auto velocity = diff / frame_time_f;
 		entities.emplace_or_replace<RGL::component::VelocityIntent>(entity_id, velocity);
 
 		const auto orientation = glm::angleAxis(yaw, AXIS_Y);
@@ -199,9 +295,13 @@ void GridCrawlerControls::attach_player(entt::registry &entities, entt::entity e
 	entities.emplace_or_replace<Commands>(entity_id, Commands{
 														 .look = look,
 													 });
-	// keep existing or create zero-values
+	// keep existing or create default
+	std::ignore = entities.get_or_emplace<crawler::component::GridCrawlerState>(entity_id);
 	std::ignore = entities.get_or_emplace<RGL::component::MovementParams>(entity_id);
-	std::ignore = entities.get_or_emplace<component::GridMovementParams>(entity_id);
+	std::ignore = entities.get_or_emplace<component::GridMovementParams>(entity_id, default_step_duration, default_turn_duration);
+	std::ignore = entities.get_or_emplace<RGL::component::Transform>(entity_id);
+
+	Log::debug("crawl| player {} attached to {}", player_id, entity_id);
 }
 
 void GridCrawlerControls::attach_player(entt::registry &entities, entt::entity entity_id, uint32_t player_id, const GridCrawlerBinds &binds)
@@ -251,6 +351,14 @@ void GridCrawlerControls::set_params(entt::registry &entities, entt::entity enti
 	entities.emplace_or_replace<component::GridMovementParams>(entity_id, params);
 }
 
+void GridCrawlerControls::set_map_interface(const MapInterface &map_if)
+{
+	if(map_if.is_walkable_path)
+		_map.is_walkable_path = map_if.is_walkable_path;
+	if(map_if.confirm_move)
+		_map.confirm_move = map_if.confirm_move;
+}
+
 GridCrawlerControls::Commands GridCrawlerControls::process_input(uint32_t player_id, const Commands *old_commands)
 {
 	auto found = _players.find(player_id);
@@ -290,7 +398,11 @@ GridCrawlerControls::Commands GridCrawlerControls::process_input(uint32_t player
 
 bool GridCrawlerControls::is_valid_move(const GridPos &from, const GridPos &to)
 {
+	// move can only be a single step (one grid)
 	if((from - to).L1() != 1)
+		return false;
+
+	if(not _map.is_walkable_path(from, to))
 		return false;
 
 	// TODO: check if it's valid (e.g. only one step in either direction
@@ -300,3 +412,5 @@ bool GridCrawlerControls::is_valid_move(const GridPos &from, const GridPos &to)
 
 	return true;
 }
+
+} // crawler

@@ -4,6 +4,11 @@
 #include "system/entity_system.h"
 #include "grid_pos.h"
 
+#include <functional>
+
+namespace crawler
+{
+
 namespace component
 {
 struct GridCrawlCommands
@@ -17,17 +22,13 @@ struct GridCrawlCommands
 	bool      look_enable { false };
 	glm::vec2 look { 0 };
 
-	[[nodiscard]] bool any_move() const {
-		return forward > 0   or backward > 0
-			or left > 0      or right > 0
-			or turn_left > 0 or turn_right > 0;
-	}
+	[[nodiscard]] bool any_move() const;
 };
 
 struct GridMovementParams
 {
-	std::chrono::nanoseconds step_duration { std::chrono::milliseconds(500) };
-	std::chrono::nanoseconds turn_duration { std::chrono::milliseconds(250) };
+	std::chrono::nanoseconds step_duration;
+	std::chrono::nanoseconds turn_duration;
 };
 
 } // component
@@ -45,13 +46,20 @@ struct GridCrawlerBinds
 	RGL::AxisBind2d look;
 };
 
+struct MapInterface
+{
+	std::function<bool(GridPos, GridPos)> is_walkable_path { nullptr }; // from -> to
+	std::function<void(GridPos)> confirm_move { nullptr };
+};
+
+
 class GridCrawlerControls : public RGL::system::EntitySystem
 {
 public:
 	using Commands = component::GridCrawlCommands;
 
-	static constexpr auto default_step_duration = std::chrono::milliseconds(400);
-	static constexpr auto default_turn_duration = std::chrono::milliseconds(250);
+	static constexpr auto default_step_duration = std::chrono::milliseconds(500);
+	static constexpr auto default_turn_duration = std::chrono::milliseconds(300);
 
 public:
 	GridCrawlerControls(float grid_size=2.f);
@@ -67,6 +75,8 @@ public:
 
 	void set_params(entt::registry &entities, entt::entity entity_id, std::chrono::nanoseconds step_duration, std::chrono::nanoseconds turn_duration=default_turn_duration);
 
+	void set_map_interface(const MapInterface &map_if);
+
 private:
 	Commands process_input(uint32_t player_id, const Commands *old_commands);
 	bool is_valid_move(const GridPos &from, const GridPos &to);
@@ -74,4 +84,8 @@ private:
 private:
 	dense_map<uint32_t, GridCrawlerBinds> _players;
 	float _grid_size { 2.f };
+
+	MapInterface _map;
 };
+
+} // crawler

@@ -21,8 +21,10 @@
 #include "system/movement_system.h"
 #include "system/animation_system.h"
 #include "system/camera_system.h"
-#include "system/free_fly_controls.h"
+// #include "system/free_fly_controls.h"
 #include "system/debug_logger_system.h"
+#include "grid_crawler_controls.h"
+
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/random.hpp>
@@ -429,7 +431,8 @@ void ZigApp::init_app()
 	auto sys_ctrls = _world.add_group("grp:controls");
 	auto sys_move  = _world.add_group("grp:movement");
 
-	auto fly = sys_ctrls->add<RGL::system::FreeFlyControls>();
+	// auto fly = sys_ctrls->add<RGL::system::FreeFlyControls>();
+
 	// adding after "movement" guarantees it runs after all the "movement" systems
 	auto move_sys = _world.add<RGL::system::MovementSystem>();
 
@@ -439,9 +442,10 @@ void ZigApp::init_app()
 	loadScene(_sceneFile);
 
 	{
+		/*
 		auto cam_ent = _factory.perspective_camera("fly", { Window::width(), Window::height() }, glm::radians(80.f), 0.1f, 200.f);
 
-		auto fly_binds = RGL::system::FreeFlyBinds {
+		const auto fly_binds = RGL::system::FreeFlyBinds {
 			.forward = ActionBind(KeyCode::W, ActionBind::Hold),
 			.back =    ActionBind(KeyCode::S, ActionBind::Hold),
 			.left =    ActionBind(KeyCode::A, ActionBind::Hold),
@@ -457,6 +461,31 @@ void ZigApp::init_app()
 		fly->set_params(_world.entities(), cam_ent, 10, 5);
 		move_sys->set_params(_world.entities(), cam_ent, 10 * 5, 100);
 		cam_sys->set_active(cam_ent);
+		*/
+
+		auto crawl_cam = _factory.perspective_camera("player", { Window::width(), Window::height() }, glm::radians(80.f), 0.1f, 200.f);
+		const auto crawl_binds = crawler::GridCrawlerBinds {
+			.forward =     ActionBind(KeyCode::E, ActionBind::Hold),
+			.backward =    ActionBind(KeyCode::D, ActionBind::Hold),
+			.left =        ActionBind(KeyCode::S, ActionBind::Hold),
+			.right =       ActionBind(KeyCode::F, ActionBind::Hold),
+			.turn_left =   ActionBind(KeyCode::W, ActionBind::Hold),
+			.turn_right =  ActionBind(KeyCode::R, ActionBind::Hold),
+			.look_enable = ActionBind(MouseButton::Right, ActionBind::Hold),
+			.look =        AxisBind2d::createMousePositionBind({ 300.f, 300.f }, { "-180-180;wrap"sv, "-90-90"sv }),
+		};
+		auto crawl = sys_ctrls->add<crawler::GridCrawlerControls>(2.f);
+		crawl->attach_player(_world.entities(), crawl_cam, 0, crawl_binds);
+		crawl->set_map_interface({
+			.is_walkable_path = [this](GridPos, GridPos to) -> bool {
+				return _scene.contains_walkable(to);
+			},
+		});
+		move_sys->set_params(_world.entities(), crawl_cam, RGL::system::MovementSystem::NO_LIMIT);
+		cam_sys->set_active(crawl_cam);
+		// crawl->set_position(_world.entities(), crawl_cam, { 0, 0, 0 });
+
+
 
 #if 0
 		auto slog = _world.add<RGL::system::DebugLogger>(_world.entities());
@@ -630,11 +659,10 @@ void ZigApp::update(nanoseconds frame_time)
 	m_tmo_pp.setFrameTime(float(seconds_f(frame_time).count()));
 
 
-	// m_camera.update(frame_time); // TODO: remove, replaced by camera system
 	_world.update(frame_time);
-	//_crawler->update(entities(), frame_time);
 
-	// TODO: wrap in a "trigger system"
+
+	// TODO: wrap in a "trigger system" ?
 	_triggerState.check(m_camera.position(), m_camera.forwardVector(), [&](auto entered_id) {
 		const auto &general = _world.entities().get<component::TriggerGeneral>(entered_id);
 		Log::debug("Trigger entered: {} '{}'", entered_id, general.name);
