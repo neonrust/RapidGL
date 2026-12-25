@@ -79,7 +79,7 @@ public:
 
 private:
 	Commands process_input(uint32_t player_id, const Commands *old_commands);
-	bool is_valid_move(const GridPos &from, const GridPos &to);
+	bool is_valid_step(const GridPos &from, const GridPos &to);
 
 private:
 	dense_map<uint32_t, GridCrawlerBinds> _players;

@@ -15,6 +15,7 @@
 #include <glm/vec2.hpp>
 
 using namespace std::literals;
+using namespace std::chrono;
 
 namespace crawler
 {
@@ -87,11 +88,26 @@ struct GridCrawlerState        // logical state, always present
 };
 struct GridMove
 {
+	GridMove( GridPos pos, Facing facing, nanoseconds dur) :
+		to_position(pos),
+		to_facing(facing),
+		elapsed(0),
+		duration(dur),
+		_validated(false)
+	{
+	}
+
 	GridPos to_position;
 	Facing  to_facing;
 
 	RGL::seconds_f elapsed  { 0 };
 	RGL::seconds_f duration { 0 };
+
+	[[nodiscard]] inline bool is_step_valid() const { return _validated; }
+
+private:
+	friend GridCrawlerControls;
+	bool _validated { false };
 };
 
 bool GridCrawlCommands::any_move() const
@@ -157,13 +173,7 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 				{
 					const auto to_facing = turn_facing_from_cmds(crawler.facing, commands);
 
-					component::GridMove crawl {
-						.to_position = crawler.position,
-						.to_facing = to_facing,
-						.elapsed  = RGL::seconds_f(0),
-						.duration = params.turn_duration,
-					};
-					entities.emplace<component::GridMove>(entity_id, crawl);
+					entities.emplace<component::GridMove>(entity_id, crawler.position, to_facing, params.turn_duration);
 				}
 				else
 				{
@@ -172,13 +182,7 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 					const auto step_move = step_move_dir(crawler.facing, step_dir);
 					const auto to_pos = crawler.position + step_move;
 
-					component::GridMove crawl {
-						.to_position = to_pos,
-						.to_facing = crawler.facing,
-						.elapsed  = RGL::seconds_f(0),
-						.duration = params.step_duration,
-					};
-					entities.emplace<component::GridMove>(entity_id, crawl);
+					entities.emplace<component::GridMove>(entity_id, to_pos, crawler.facing, params.step_duration);
 				}
 			}
 		}
@@ -220,13 +224,14 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 			if(is_move)
 			{
 				// since `GridMove` can be created by anyone (e.g. AI), it needs to be validated
-				if(is_valid_move(crawler.position, move.to_position))
+				if(move.is_step_valid() or is_valid_step(crawler.position, move.to_position))
 				{
 					// announce the move to the map; the agent will be moved instantly to the new grid
 					//   validate & move should probably be one, atomic operation
 					_map.confirm_move(move.to_position);
 
 					pos = glm::mix(pos, move.to_position * _grid_size, t);
+					move._validated = true;
 					update_move = true;
 				}
 				else
@@ -396,7 +401,7 @@ GridCrawlerControls::Commands GridCrawlerControls::process_input(uint32_t player
 	return cmds;
 }
 
-bool GridCrawlerControls::is_valid_move(const GridPos &from, const GridPos &to)
+bool GridCrawlerControls::is_valid_step(const GridPos &from, const GridPos &to)
 {
 	// move can only be a single step (one grid)
 	if((from - to).L1() != 1)
