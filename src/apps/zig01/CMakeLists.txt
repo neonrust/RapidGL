@@ -21,6 +21,7 @@ set(REFLECTION_SRC
 
 # Add header files
 set(HEADER_FILES_EXE
+	formatters_grid.h
 	grid_crawler_controls.h
 	grid_pos.h
 	scene_loader.h
