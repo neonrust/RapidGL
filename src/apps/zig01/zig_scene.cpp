@@ -112,7 +112,7 @@ dense_set<entt::entity> ZigScene::queryTriggers(const bounds::AABB &aabb)
 		return true;
 	});
 
-		   // TODO: half-space triggers
+	// TODO: query half-space triggers
 
 	return result;
 }
