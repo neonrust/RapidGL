@@ -51,7 +51,7 @@ public:
 
 	class View : public std::span<const T, std::dynamic_extent>
 	{
-		friend class Storage;
+		friend Storage;
 	public:
 		virtual ~View();
 	private:

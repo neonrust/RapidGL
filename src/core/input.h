@@ -190,12 +190,14 @@ enum class ControllerAxis1d : int
 };
 
 class ActionBind;
+class AxisBind1d;
+class AxisBind2d;
 
 class Input final
 {
-	friend class ActionBind;
-	friend class AxisBind1d;
-	friend class AxisBind2d;
+	friend ActionBind;
+	friend AxisBind1d;
+	friend AxisBind2d;
 
 public:
 	static void init(GLFWwindow * window);

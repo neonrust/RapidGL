@@ -104,7 +104,7 @@ public:
 		mutable uint32_t _frames_skipped { 0 };
 		TimeT _last_size_change;
 
-		friend class ShadowAtlas;
+		friend ShadowAtlas;
 	};
 	static_assert(sizeof(AtlasLight) == 608);
 

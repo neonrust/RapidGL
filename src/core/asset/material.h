@@ -9,6 +9,7 @@ namespace RGL
 {
 
 class Texture2D;
+class StaticModel;
 
 class Material
 {
@@ -52,7 +53,7 @@ private:
 	mutable size_t _hash { 0 };
 	mutable bool _hash_dirty { true };
 
-	friend class StaticModel;
+	friend StaticModel;
 };
 
 using MaterialCRef = std::shared_ptr<const Material>;

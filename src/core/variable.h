@@ -26,7 +26,7 @@ using VariableValue = std::variant<int_t, real_t, std::string, glm::vec3, glm::v
 
 class Variable
 {
-	friend class VariableMaster;
+	friend VariableMaster;
 	
 public:
 	using SubscriberID = uint32_t; // hash of prefix & index into vector ?

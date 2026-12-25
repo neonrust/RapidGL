@@ -39,9 +39,10 @@ enum class DrawMode {
 	PATCHES        = GL_PATCHES
 };
 
+class AssetManager;
 class StaticModel
 {
-	friend class AssetManager;
+	friend AssetManager;
 
 public:
 	StaticModel() :

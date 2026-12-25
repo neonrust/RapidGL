@@ -23,21 +23,21 @@ class LightManager;
 // ------------------------------------------------------------------
 
 // properties common to ALL lights
-#define COMMON                               \
-	glm::vec3 color      { 1.f, 1.f, 1.f };  \
-	float intensity      { 10.f };           \
-	float fog            { 0.f };            \
-	bool shadow_caster   { false };          \
+#define COMMON                      \
+	glm::vec3 color      { 1.f };   \
+	float intensity      { 10.f };  \
+	float fog            { 0.f };   \
+	bool shadow_caster   { false }; \
 	bool contact_shadows { false }
 
 #define INTERNAL                                \
 	inline LightID id() const { return uuid; }  \
 private:                                        \
-	friend class RGL::LightManager;             \
+	friend RGL::LightManager;                   \
 	LightID uuid        { NO_LIGHT_ID }
 
-#define POINT                        \
-	glm::vec3 position  { 0, 0, 0 };  \
+#define POINT                    \
+	glm::vec3 position  { 0 };   \
 	float     flicker   { false } /* stored in shape_data[4].z */
 
 #define SURFACE           \
@@ -86,12 +86,12 @@ struct SpotLightParams
 
 // ------------------------------------------------------------------
 
-#define RECT_LIGHT                      \
-	COMMON;                             \
-	POINT;                              \
-	glm::vec2 size        { 1, 1 };     \
-	glm::quat orientation;              \
-	bool double_sided { false };        \
+#define RECT_LIGHT               \
+	COMMON;                      \
+	POINT;                       \
+	glm::vec2 size        { 1 }; \
+	glm::quat orientation;       \
+	bool double_sided { false }; \
 	SURFACE
 
 
@@ -116,10 +116,10 @@ struct TubeLightParams
 
 // ------------------------------------------------------------------
 
-#define SPHERE_LIGHT      \
-	COMMON;               \
-	POINT;                \
-	float radius;         \
+#define SPHERE_LIGHT   \
+	COMMON;            \
+	POINT;             \
+	float radius;      \
 	SURFACE
 // 'radius' stored in GPULight::shape_data[0].x
 

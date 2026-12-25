@@ -51,9 +51,11 @@ struct SpatialItem
 };
 using SpatialItems = dense_map<EntityID, SpatialItem>;
 
+class Scene;
+
 class SceneItems
 {
-	friend class Scene;
+	friend Scene;
 
 public:
 	SceneItems();

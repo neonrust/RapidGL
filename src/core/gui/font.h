@@ -4,20 +4,22 @@
 #include <imgui.h>
 #pragma GCC diagnostic pop
 #include <filesystem>
-#include <string>
 
 namespace RGL
 {
-    class Font
-    {
-    public:
-        Font();
-        Font(const std::filesystem::path & filepath, unsigned size_pixels);
-        ~Font() = default;
+class GUI;
 
-    private:
-        friend class GUI;
+class Font
+{
+public:
+	Font();
+	Font(const std::filesystem::path & filepath, unsigned size_pixels);
+	~Font() = default;
 
-        ImFont * m_font;
-    };
-}
+private:
+	friend GUI;
+
+	ImFont * m_font;
+};
+
+} // RGL

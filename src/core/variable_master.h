@@ -19,7 +19,7 @@ public:
 	using iterator       = VariableMap::iterator;
 	using const_iterator = VariableMap::const_iterator;
 
-	friend class Variable;
+	friend Variable;
 
 public:
 	static VariableMaster &the();
