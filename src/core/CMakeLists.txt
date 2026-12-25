@@ -207,6 +207,11 @@ target_include_directories(${CORE_LIB_NAME}
 	${glad_SOURCE_DIR}
 	${stb_image_SOURCE_DIR}
 	${imgui_SOURCE_DIR}
+)
+
+# as -isystem, to silence warnings from inside their headers
+target_include_directories(${CORE_LIB_NAME}
+	SYSTEM PUBLIC
 	${unordered_dense_SOURCE_DIR}/include
 	${svector_SOURCE_DIR}/include
 )
