@@ -5,6 +5,7 @@ set(DEMO_NAME "zig01")
 # Add source files
 set(SOURCE_FILES_EXE
 	grid_crawler_controls.cpp
+	grid_map.cpp
 	grid_pos.cpp
 	main.cpp
 	scene_loader.cpp
@@ -23,6 +24,7 @@ set(REFLECTION_SRC
 set(HEADER_FILES_EXE
 	formatters_grid.h
 	grid_crawler_controls.h
+	grid_map.h
 	grid_pos.h
 	scene_loader.h
 	zig_scene.h
