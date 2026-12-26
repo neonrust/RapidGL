@@ -5,6 +5,14 @@
 #include "formatters_grid.h" // IWYU pragma: keep
 
 
+void GridMap::reserve(size_t count)
+{
+	_cells.reserve(count);
+	_item_to_grid.reserve(count);
+	_occupant_to_grid.reserve(64);
+	_walkable.reserve(count);
+}
+
 void GridMap::clear()
 {
 	_cells.clear();
@@ -61,12 +69,12 @@ bool GridMap::add_occupant(GridPos pos, entt::entity entity_id)
 	return true;
 }
 
-bool GridMap::move_occupant(entt::entity entity_id, GridPos pos)
+bool GridMap::move_occupant(entt::entity entity_id, GridPos new_pos)
 {
 	if(not remove_occupant(entity_id))
 		return false;
-
-	add_occupant(pos, entity_id);
+	
+	add_occupant(new_pos, entity_id);
 	return true;
 }
 

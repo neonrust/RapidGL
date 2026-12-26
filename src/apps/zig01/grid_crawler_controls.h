@@ -48,8 +48,8 @@ struct GridCrawlerBinds
 
 struct MapInterface
 {
-	std::function<bool(GridPos, GridPos)> is_walkable_path { nullptr }; // from -> to
-	std::function<void(GridPos)> confirm_move { nullptr };
+	std::function<bool(entt::entity, GridPos, GridPos)> is_walkable_path { nullptr }; // from -> to
+	std::function<void(entt::entity, GridPos)> confirm_move { nullptr };
 };
 
 
@@ -79,7 +79,7 @@ public:
 
 private:
 	Commands process_input(uint32_t player_id, const Commands *old_commands);
-	bool is_valid_step(const GridPos &from, const GridPos &to);
+	bool is_valid_step(entt::entity entity_id, const GridPos &from, const GridPos &to);
 
 private:
 	dense_map<uint32_t, GridCrawlerBinds> _players;

@@ -146,8 +146,8 @@ GridCrawlerControls::GridCrawlerControls(float grid_size) :
 	EntitySystem("crawler"),
 	_grid_size(grid_size)
 {
-	_map.is_walkable_path = [](auto, auto) { return true; };
-	_map.confirm_move     = [](auto) {};
+	_map.is_walkable_path = [](auto, auto, auto) { return true; };
+	_map.confirm_move     = [](auto, auto) {};
 }
 
 void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds frame_time)
@@ -224,11 +224,11 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 			if(is_move)
 			{
 				// since `GridMove` can be created by anyone (e.g. AI), it needs to be validated
-				if(move.is_step_valid() or is_valid_step(crawler.position, move.to_position))
+				if(move.is_step_valid() or is_valid_step(entity_id, crawler.position, move.to_position))
 				{
 					// announce the move to the map; the agent will be moved instantly to the new grid
 					//   validate & move should probably be one, atomic operation
-					_map.confirm_move(move.to_position);
+					_map.confirm_move(entity_id, move.to_position);
 
 					pos = glm::mix(pos, move.to_position * _grid_size, t);
 					move._validated = true;
@@ -257,20 +257,14 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 
 			if(t == 1.f)  // we've arrived
 			{
-				// update our state
-				if(is_move)
-					crawler.position = move.to_position;
-				else if(is_turn)
-					crawler.facing = move.to_facing;
+				// update our state  (one or the other)
+				crawler.position = move.to_position;
+				crawler.facing   = move.to_facing;
 				entities.replace<component::GridCrawlerState>(entity_id, crawler);
 
 				entities.remove<component::GridMove>(entity_id);
-
-				// TODO: confirm new position to map?
 			}
 			else if(update_move)
-				entities.replace<component::GridMove>(entity_id, move);
-			else
 				entities.replace<component::GridMove>(entity_id, move);
 		}
 
@@ -401,13 +395,13 @@ GridCrawlerControls::Commands GridCrawlerControls::process_input(uint32_t player
 	return cmds;
 }
 
-bool GridCrawlerControls::is_valid_step(const GridPos &from, const GridPos &to)
+bool GridCrawlerControls::is_valid_step(entt::entity entity_id, const GridPos &from, const GridPos &to)
 {
 	// move can only be a single step (one grid)
 	if((from - to).L1() != 1)
 		return false;
 
-	if(not _map.is_walkable_path(from, to))
+	if(not _map.is_walkable_path(entity_id, from, to))
 		return false;
 
 	// TODO: check if it's valid (e.g. only one step in either direction

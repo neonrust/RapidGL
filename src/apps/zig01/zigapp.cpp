@@ -18,6 +18,7 @@
 #include "component/transform.h"
 #include "component/light_general.h"
 #include "component//trigger.h"
+#include "component/player_controlled.h"
 #include "system/movement_system.h"
 #include "system/animation_system.h"
 #include "system/camera_system.h"
@@ -469,9 +470,22 @@ void ZigApp::init_app()
 		};
 		auto crawl = sys_ctrls->add<crawler::GridCrawlerControls>(2.f);
 		crawl->attach_player(_world.entities(), crawl_cam, 0, crawl_binds);
+		const auto start_pos = GridPos{0, 0, 0};
+		// TODO: create entity for the player itself
+		// crawl->set_position(crawl_cam, start_pos);
+		_game_map.add_occupant(start_pos,crawl_cam);
 		crawl->set_map_interface({
-			.is_walkable_path = [this](GridPos, GridPos to) -> bool {
-				return _scene.contains_walkable(to);
+			.is_walkable_path = [this](auto entity_id, GridPos, GridPos to) -> bool {
+				if(not _game_map.is_walkable(to))
+					return false;
+				// if it's a player, the grid needs to be completely empty
+				if(_world.entities().try_get<component::PlayerControlled>(entity_id) != nullptr)
+					return not _game_map.is_occupied(to);
+				// otherwise one empty space is enough (what if agent is "large"?)
+				return _game_map.occupants(to).size() < GridMap::MaxOccupants;
+			},
+			.confirm_move = [this](entt::entity entity_id, GridPos new_pos) {
+				_game_map.move_occupant(entity_id, new_pos);
 			},
 		});
 		move_sys->set_params(_world.entities(), crawl_cam, RGL::system::MovementSystem::NO_LIMIT);
@@ -2069,4 +2083,10 @@ void ZigApp::loadScene([[maybe_unused]] std::string_view name)
 	loader.load(name, _scene);
 
 	_world.entities().compact();
+
+	_game_map.reserve(_scene.walkables().size());
+	for(const auto &pos: _scene.walkables())
+		_game_map.add_walkable(pos);
+	Log::debug("{}| {} total grids", name, _game_map.num_cells());
+	Log::debug("{}| {} walkable grids", name, _game_map.num_walkables());
 }

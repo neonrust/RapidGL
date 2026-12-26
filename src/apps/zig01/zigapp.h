@@ -26,6 +26,7 @@
 #include "light_manager.h"
 #include "zig_scene.h"
 #include "container_types.h"
+#include "grid_map.h"
 
 #include <memory>
 #include <trigger_state.h>
@@ -102,6 +103,7 @@ private:
 	RGL::EntityFactory _factory;
 	RGL::LightManager _light_mgr;
 	ZigScene _scene;
+	GridMap _game_map;
 
 	RGL::ShadowAtlas _shadow_atlas;
 	RGL::Texture2D _contact_shadow_buffer;

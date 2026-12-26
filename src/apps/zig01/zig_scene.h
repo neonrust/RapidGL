@@ -35,13 +35,13 @@ public:
 	ZigScene(entt::registry &entities, RGL::LightManager &lights);
 
 	entt::entity add_trigger(std::string_view name, const TriggerParams &params);
-	entt::entity trigger(std::string_view name) const;
+	[[nodiscard]] entt::entity trigger(std::string_view name) const;
 
 	dense_set<entt::entity> queryTriggers(const RGL::bounds::AABB &aabb);
 
 
 	void add_walkable(const GridPos &pos);
-	[[nodiscard]] bool contains_walkable(const GridPos &pos);
+	[[nodiscard]] const dense_set<GridPos> &walkables() const { return _walkables; }
 
 	// struct TriggerProxy
 	// {
@@ -57,5 +57,5 @@ private:
 
 	string_map<entt::entity> _name_to_trigger;
 
-	dense_set<GridPos> _walkable;
+	dense_set<GridPos> _walkables;
 };

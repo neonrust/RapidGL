@@ -119,14 +119,8 @@ dense_set<entt::entity> ZigScene::queryTriggers(const bounds::AABB &aabb)
 
 void ZigScene::add_walkable(const GridPos &pos)
 {
-	assert(not _walkable.contains(pos));
-
-	_walkable.insert(pos);
-}
-
-bool ZigScene::contains_walkable(const GridPos &pos)
-{
-	Log::debug("scene| walkable? {},{},{}", pos.x, pos.y, pos.z);
-	return _walkable.contains(pos);
+	const auto &[_, added] = _walkables.insert(pos);
+	(void)added;
+	assert(added);
 }
 
