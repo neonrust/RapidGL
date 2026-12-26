@@ -16,9 +16,13 @@ public:
 	operator bool () const override;
 
 	inline void setThreshold(float threshold) { _threshold = threshold; }
+	[[nodiscard]] inline float threshold() const { return _threshold; }
 	inline void setIntensity(float intensity) { _intensity = intensity;}
+	[[nodiscard]] inline float intensity() const { return _intensity; }
 	inline void setKnee(float knee) { _knee = knee; }
+	[[nodiscard]] inline float knee() const { return _knee; }
 	inline void setDirtIntensity(float intensity) { _dirt_intensity = intensity; }
+	[[nodiscard]] inline float dirtIntensity() const { return _dirt_intensity; }
 
 	void render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out) override;
 

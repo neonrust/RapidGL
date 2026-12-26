@@ -342,10 +342,18 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 				m_bloom_pp.setEnabled(enabled);
 			if(enabled)
 			{
-				ImGui::SliderFloat("Threshold",      &m_bloom_threshold,      0, 15.f, "%.1f");
-				ImGui::SliderFloat("Knee",           &m_bloom_knee,           0,  1.f, "%.1f");
-				ImGui::SliderFloat("Intensity",      &m_bloom_intensity,      0,  2.f, "%.1f");
-				ImGui::SliderFloat("Dirt intensity", &m_bloom_dirt_intensity, 0, 10.f, "%.1f");
+				auto threshold = m_bloom_pp.threshold();
+				if(ImGui::SliderFloat("Threshold",      &threshold,      0, 15.f, "%.1f"))
+					m_bloom_pp.setThreshold(threshold);
+				auto knee = m_bloom_pp.knee();
+				if(ImGui::SliderFloat("Knee",           &knee,           0,  1.f, "%.1f"))
+					m_bloom_pp.setKnee(knee);
+				auto intensity = m_bloom_pp.intensity();
+				if(ImGui::SliderFloat("Intensity",      &intensity,      0,  2.f, "%.1f"))
+					m_bloom_pp.setIntensity(intensity);
+				auto dirt_intensity = m_bloom_pp.dirtIntensity();
+				if(ImGui::SliderFloat("Dirt intensity", &dirt_intensity, 0, 10.f, "%.1f"))
+					m_bloom_pp.setDirtIntensity(dirt_intensity);
 			}
 		}
 
@@ -368,8 +376,12 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 				m_volumetrics_pp.setEnabled(enabled);
 			if(enabled)
 			{
-				ImGui::SliderFloat("Strength", &_fog_strength, 0.f, 4.f);
-				ImGui::SliderFloat("Density", &_fog_density, 0.f, 1.f);
+				auto fog_strength = m_volumetrics_pp.strength();
+				if(ImGui::SliderFloat("Strength", &fog_strength, 0.f, 4.f))
+					m_volumetrics_pp.setStrength(fog_strength);
+				auto fog_density = m_volumetrics_pp.density();
+				if(ImGui::SliderFloat("Density", &fog_density, 0.f, 1.f))
+					m_volumetrics_pp.setDensity(fog_density);
 				static float anisotropy { 0.7f };
 				if(ImGui::SliderFloat("Anisotropy", &anisotropy, -1.f, 1.f))
 					m_volumetrics_pp.setAnisotropy(anisotropy);
@@ -400,7 +412,11 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 				if(ImGui::Checkbox("Temporal blending", &blend_enabled))
 					m_volumetrics_pp.setTemporalBlending(blend_enabled);
 				if(blend_enabled)
-					ImGui::SliderFloat("Temporal blend", &_fog_blend_weight, 0.f, 0.99f, "%.2f");  // lerp: <current> - <previous>
+				{
+					auto fog_blend_weight = m_volumetrics_pp.temporalBlendWeight();
+					if(ImGui::SliderFloat("Temporal blend", &fog_blend_weight, 0.f, 0.99f, "%.2f"))  // lerp: <current> - <previous
+						m_volumetrics_pp.setTemporalBlendWeight(fog_blend_weight);
+				}
 				float shadow_bias = m_volumetrics_pp.shadowBias();
 				if(ImGui::SliderFloat("Shadow bias", &shadow_bias, -0.01f, 0.05f, "%.4f"))
 					m_volumetrics_pp.setShadowBias(shadow_bias);

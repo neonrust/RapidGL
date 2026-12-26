@@ -108,14 +108,7 @@ ZigApp::ZigApp() :
 	_ibl_mip_level        (1.2f),
 	_exit_shortcut(KeyCode::Escape),
 	_debug_ui_shortcut(KeyCode::Backtick),
-	_screenshot_shortcut(KeyCode::F12),
-	m_bloom_threshold     (1.5f),
-	m_bloom_knee          (0.1f),
-	m_bloom_intensity     (0.9f),
-	m_bloom_dirt_intensity(0),
-	_fog_strength         (0.3f),
-	_fog_density          (0.1f),    // [ 0, 1 ]
-	_fog_blend_weight     (0.95f)    // [ 0, 1 ]
+	_screenshot_shortcut(KeyCode::F12)
 {
 	m_cluster_aabb_ssbo.bindAt(SSBO_BIND_CLUSTER_AABB);
 	m_shadow_map_slots_ssbo.bindAt(SSBO_BIND_SHADOW_SLOTS_INFO);
@@ -1162,7 +1155,7 @@ void ZigApp::render()
 		m_skybox_time.add(*d);
 	// ------------------------------------------------------------------
 
-	if(m_volumetrics_pp.enabled() and _fog_density > 0 and _fog_strength > 0)
+	if(m_volumetrics_pp.enabled() and m_volumetrics_pp.density() > 0 and m_volumetrics_pp.strength() > 0)
 	{
 		_gl_timers["volumetrics-cull"].start();
 
@@ -1173,10 +1166,6 @@ void ZigApp::render()
 			m_volumetrics_cull_time.add(*d);
 		// ------------------------------------------------------------------
 		_gl_timers["volumetrics-inject"].start();
-
-		m_volumetrics_pp.setStrength(_fog_strength);
-		m_volumetrics_pp.setDensity(_fog_density);
-		m_volumetrics_pp.setTemporalBlendWeight(_fog_blend_weight);  // if blending is enabled
 
 		auto &shader = m_volumetrics_pp.shader();
 		shader.setUniform("u_light_max_distance"sv,  m_camera.farPlane() * s_light_affect_fraction);
@@ -1256,15 +1245,8 @@ void ZigApp::render()
 	// Bloom
 	_gl_timers["bloom-tonemap"].start();
 
-	if (m_bloom_pp.enabled())
-    {
-		m_bloom_pp.setThreshold(m_bloom_threshold);
-		m_bloom_pp.setIntensity(m_bloom_intensity);
-		m_bloom_pp.setKnee(m_bloom_knee);
-		m_bloom_pp.setDirtIntensity(m_bloom_dirt_intensity);
-
+	if(m_bloom_pp.enabled())
 		m_bloom_pp.render(_rt, _rt);
-	}
 
 	// Apply tone mapping
 	m_tmo_pp.setBrightness(m_camera.brightness());

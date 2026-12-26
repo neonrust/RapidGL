@@ -28,12 +28,13 @@ public:
 
 	// multiplier for the volumetrics effect
 	inline void setStrength(float strength) { _strength = strength; }
+	[[nodiscard]] inline float strength() const { return _strength; }
 	inline void setFroxelNoiseEnabled(bool enabled) { _z_noise_enabled = enabled; }
 	inline void setFroxelBlurEnabled(bool enabled) { _3dblur_enabled = enabled; }
 	inline void setPostBlurEnabled(bool enabled) { _2dblur_enabled = enabled; }
 
 	inline void setFroxelZBackoff(float backoff) { _froxel_z_backoff = backoff; }
-	inline float froxelZBackoff() const { return _froxel_z_backoff; }
+	[[nodiscard]] inline float froxelZBackoff() const { return _froxel_z_backoff; }
 
 	// = 0: isotropic scattering; light is scattered equally in all directions (like fog or smoke).
 	// > 0: forward scattering; light tends to keep going the same way it was headed (like mist, clouds, water droplets).
@@ -45,8 +46,10 @@ public:
 	inline void setNoiseFrequency(glm::vec3 freq) { _noise_freq = freq; }
 	inline void setTemporalBlending(bool enable=true) { _blend_previous = enable; }
 	inline void setTemporalBlendWeight(float weight) { _blend_weight = weight; }
+	[[nodiscard]] inline float temporalBlendWeight() const { return _blend_weight; }
 
 	inline void setDensity(float density) { _density = density; }
+	[[nodiscard]] inline float density() const { return _density; }
 	
 	void setViewParams(const CameraView &camera, float farPlane=0.f);
 	void cull_lights();
@@ -81,12 +84,12 @@ private:
 	buffer::Storage<IndexRange> _tile_lights_ranges;
 	RGL::PP::BlurFixed<3.f> _blur3x3;
 
-	float _strength { 0.3f };
+	float _strength { 0.7f };
 	float _anisotropy { 0.2f };  // ~0.7 Thin haze / atmospheric fog
 	float _density { 0.1f };    // small values, less than ~0.2
 	bool _blend_previous { true };
 	float _blend_weight { 0.95f };
-	float _shadow_bias { 0.002f };
+	float _shadow_bias { 0.0007f };
 	float _froxel_z_backoff { 1.f };
 	bool _z_noise_enabled { true };
 	bool _3dblur_enabled { true };

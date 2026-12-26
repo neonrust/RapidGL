@@ -241,15 +241,6 @@ private:
 	RGL::ActionBind _debug_ui_shortcut;
 	RGL::ActionBind _screenshot_shortcut;
 
-	float m_bloom_threshold;
-	float m_bloom_knee;
-    float m_bloom_intensity;
-    float m_bloom_dirt_intensity;
-
-	float _fog_strength;
-	float _fog_density;
-	float _fog_blend_weight;
-
 	// shadow pass polygon offset (factor, units), one for each face culling mode.
 	//   culling front faces stores the back faces, which need to be pulled towards the light (i.e. negative)
 	//   to not leak light where they intersect a receiver (e.g. the base of an object)
