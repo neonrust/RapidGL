@@ -74,6 +74,22 @@ MESH    0apillar-end
 grid    061 0 -5
 scale   111.000 1.139 1.000
 ori     070 0 180
+MESH    05torch
+position064 0 -5
+MESH    05torch
+position07-4 0 -5
+ori     03180
+MESH    05torch
+position07-4 0 -9
+ori     03180
+MESH    05torch
+position064 0 -9
+MESH    05torch
+grid    061 0 -1
+ori     03270
+MESH    05torch
+grid    07-1 0 -1
+ori     03270
 MESH    08ceiling1
 grid    060 0 -5
 ori     03180
@@ -539,7 +555,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0e4.89 0.1 -4.81
+position0b4.9 0.18 -5
 LIGHT   09Torch.001
 type    05point
 color   0a250 122 22
@@ -549,7 +565,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0f-4.92 0.1 -4.81
+position0c-4.9 0.17 -5
 LIGHT   09Torch.002
 type    05point
 color   0a250 122 22
@@ -559,7 +575,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0f-4.92 0.1 -8.97
+position0c-4.9 0.18 -9
 LIGHT   09Torch.003
 type    05point
 color   0a250 122 22
@@ -569,7 +585,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0e4.89 0.1 -8.97
+position0b4.9 0.18 -9
 LIGHT   09Torch.004
 type    05point
 color   0a250 122 22
@@ -579,7 +595,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0e1.94 0.1 -1.13
+position0b2 0.19 -1.1
 LIGHT   09Torch.005
 type    05point
 color   0a250 122 22
@@ -589,7 +605,7 @@ rangecmp011
 contacts010
 fog     011
 flicker 011
-position0f-1.92 0.1 -1.13
+position0c-2 0.18 -1.1
 LIGHT   08Spot.005
 type    04spot
 color   0b255 243 137
