@@ -1,7 +1,7 @@
 #pragma once
 
 #include "bounds.h"
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "container_types.h"
 #include "spatial_allocator.h"
 #include "lights.h"
@@ -23,7 +23,7 @@ class Scene;
 struct QueryResult;
 
 
-class ShadowAtlas : public RenderTarget::Texture2d
+class ShadowAtlas : public RenderTarget::Surface
 {
 public:
 	using TimeT = std::chrono::steady_clock::time_point;

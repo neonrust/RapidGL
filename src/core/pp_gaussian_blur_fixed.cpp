@@ -9,7 +9,7 @@ using namespace std::literals;
 namespace RGL::PP
 {
 
-bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Texture2d &temp)
+bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp)
 {
 	assert(sigma == 1.f or sigma == 1.5f or sigma == 2.f or sigma == 3.f);
 
@@ -68,7 +68,7 @@ bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizont
 	return false;
 }
 
-void _blur_fixed_render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out, Shader &horizontal, Shader &vertical, RenderTarget::Texture2d &temp)
+void _blur_fixed_render(const RenderTarget::Surface &in, RenderTarget::Surface &out, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp)
 {
 	static constexpr size_t group_size = 64; // MAX_SIZE + 1 in shader code
 

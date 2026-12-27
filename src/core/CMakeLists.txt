@@ -39,7 +39,7 @@ set(SOURCE_FILES_CORE
 	pp_mipmap_blur.cpp
 	pp_tonemapping.cpp
 	pp_volumetrics.cpp
-	rendertarget_2d.cpp
+	rendertarget_surface.cpp
 	rendertarget_common.cpp
 	rendertarget_cube.cpp
 	room.cpp
@@ -141,6 +141,7 @@ set(HEADER_FILES_CORE
 	log.h
 	mesh_part.h
 	movement_controller.h
+	particles/system.h
 	plane.h
 	player_controller.h
 	postprocess.h
@@ -151,7 +152,7 @@ set(HEADER_FILES_CORE
 	pp_mipmap_blur.h
 	pp_tonemapping.h
 	pp_volumetrics.h
-	rendertarget_2d.h
+	rendertarget_surface.h
 	rendertarget_common.h
 	rendertarget_cube.h
 	ringbuffer.h

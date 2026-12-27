@@ -2,7 +2,7 @@
 
 #include "filesystem.h"
 
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 
 using namespace std::literals;
 

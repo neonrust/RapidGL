@@ -60,7 +60,7 @@ constexpr T sign_cmp(T a, T b)
 }
 
 ShadowAtlas::ShadowAtlas(uint32_t size, LightManager &lights) :
-	Texture2d(),
+	Surface(),
 	_lights(lights),
 	_min_change_interval(1s),
 	_shadow_slots_info_ssbo("shadow-params"),
@@ -105,7 +105,7 @@ bool ShadowAtlas::create()
 	namespace C = RenderTarget::Color;
 	namespace D = RenderTarget::Depth;
 
-	Texture2d::create("shadow-atlas", size, size, C::None, D::Texture | D::Float | D::NoMips);
+	Surface::create("shadow-atlas", size, size, C::None, D::Texture | D::Float | D::NoMips);
 
 	return bool(this);
 }

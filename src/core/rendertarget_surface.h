@@ -13,13 +13,12 @@ namespace RGL::RenderTarget
 {
 
 std::vector<std::string_view> all_names();
-struct Texture2d;
-Texture2d *get(std::string_view name);
+struct Surface;
+Surface *get(std::string_view name);
 
 static constexpr glm::ivec4 FullScreen { 0, 0, 0, 0 };
 
-// TODO: rename to something not containing the word "texture"... e.g. "flat" ?
-struct Texture2d
+struct Surface
 {
 	void create(std::string_view name, uint32_t width, uint32_t height, Color::Config color_cfg=Color::Default, Depth::Config depth_cfg=Depth::Default);
 
@@ -29,7 +28,7 @@ struct Texture2d
 	//         attach(1, Depth)
 	//  could return *this to enable chaining
 
-	~Texture2d() { release(); }
+	~Surface() { release(); }
 
 	void release();
 
@@ -75,7 +74,7 @@ struct Texture2d
 	void bindDepthImageRead(GLuint image_unit, uint32_t mip_level) const;
 
 	// copy this texture to another texture
-	void copyTo(Texture2d &dest, BufferMask mask=ColorBuffer | DepthBuffer, TextureFilteringParam filter=TextureFilteringParam::Linear) const;
+	void copyTo(Surface &dest, BufferMask mask=ColorBuffer | DepthBuffer, TextureFilteringParam filter=TextureFilteringParam::Linear) const;
 
 	void clear();
 	void clear(const glm::uvec4 &rect);

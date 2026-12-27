@@ -1,7 +1,7 @@
 #include "pp_tonemapping.h"
 
 #include "filesystem.h"
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "buffer_binds.h"
 
 #include "log.h"
@@ -68,7 +68,7 @@ Tonemapping::operator bool() const
 	return bool(_calc_exposure) and bool(_tmo_shader);
 }
 
-void Tonemapping::render(const RGL::RenderTarget::Texture2d &in, RGL::RenderTarget::Texture2d &out)
+void Tonemapping::render(const RGL::RenderTarget::Surface &in, RGL::RenderTarget::Surface &out)
 {
 	in.copyTo(_filter_rt);
 	_filter_rt.color_texture().GenerateMipMaps();

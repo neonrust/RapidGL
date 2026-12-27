@@ -1,7 +1,7 @@
 
 #include "pp_volumetrics.h"
 
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "texture.h"
 #include "filesystem.h"
 
@@ -214,7 +214,7 @@ void Volumetrics::accumulate()
 	_accumulate_shader.invoke(num_groups);
 }
 
-void Volumetrics::render(const RenderTarget::Texture2d &, RenderTarget::Texture2d &out)
+void Volumetrics::render(const RenderTarget::Surface &, RenderTarget::Surface &out)
 {
 	// TODO: apply the accumulated fog/scattering in pbr_clustered.frag instead?
 	//   rendering it as a 2d

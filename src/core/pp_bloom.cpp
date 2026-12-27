@@ -1,7 +1,7 @@
 #include "pp_bloom.h"
 
 #include "filesystem.h"
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 
 #include <filesystem>
 
@@ -44,7 +44,7 @@ Bloom::operator bool() const
 	return _upscale_shader and _downscale_shader and _dirt_texture;
 }
 
-void Bloom::render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out)
+void Bloom::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
 {
 	// Bloom: downscale
 	_downscale_shader.bind();

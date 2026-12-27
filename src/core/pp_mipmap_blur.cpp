@@ -63,7 +63,7 @@ void MipmapBlur::computeWeights()
 		w /= sum;
 }
 
-void MipmapBlur::render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out)
+void MipmapBlur::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
 {
 	static constexpr size_t group_size = 16;
 

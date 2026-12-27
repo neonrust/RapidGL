@@ -2,7 +2,7 @@
 
 #include "postprocess.h"
 
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 // #include "rendertarget_3d.h"
 #include "shader.h"
 
@@ -20,7 +20,7 @@ public:
 
 	void setLevelLimit(size_t limit);
 
-	void render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out) override;
+	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
 
 private:
 	void computeWeights();

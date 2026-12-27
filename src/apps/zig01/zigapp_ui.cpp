@@ -23,7 +23,7 @@ using namespace RGL;
 
 void ImGui_ImageEx(ImTextureID texture_id, ImVec2 size, ImVec2 uv1, ImVec2 uv0, GLuint shader_id);
 
-void visualize_3d_texture(const Texture3D &t3, RenderTarget::Texture2d &out, Shader &shader);
+void visualize_3d_texture(const Texture3D &t3, RenderTarget::Surface &out, Shader &shader);
 
 
 inline ImVec2 operator + (const ImVec2 &A, const ImVec2 &B)
@@ -507,7 +507,7 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			static int current_image = 9;
 			ImGui::Combo("Render target", &current_image, rt_names, std::size(rt_names));
 
-			RenderTarget::Texture2d *rt = nullptr;
+			RenderTarget::Surface *rt = nullptr;
 			RenderTarget::Cube *rtc = nullptr;
 			const Texture2D *t2 = nullptr;
 			const Texture3D *t3 = nullptr;
@@ -559,7 +559,7 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 
 				const ImVec2 img_size { win_width, float(win_width)/aspect };
 
-				static RenderTarget::Texture2d tex3d_rt;
+				static RenderTarget::Surface tex3d_rt;
 				if(not tex3d_rt)
 					tex3d_rt.create("tex3d-preview", 512, 512, RenderTarget::Color::Texture, RenderTarget::Depth::None);
 
@@ -969,7 +969,7 @@ void ImGui_ImageEx(ImTextureID texture_id, ImVec2 size, ImVec2 uv0, ImVec2 uv1, 
 	dl->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
 }
 
-void visualize_3d_texture(const Texture3D &t3, RenderTarget::Texture2d &out, Shader &shader)
+void visualize_3d_texture(const Texture3D &t3, RenderTarget::Surface &out, Shader &shader)
 {
 	// TODO: visualize the 3d texture, somehow.
 	//   render to 'out'

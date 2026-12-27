@@ -75,7 +75,7 @@ public:
 	const Texture2D &noisyTexture(uint_fast8_t idx) { assert(idx <= 1); return _noisy[idx]; }
 
 private:
-	void render(const RenderTarget::Texture2d &, RenderTarget::Texture2d &) override {}
+	void render(const RenderTarget::Surface &, RenderTarget::Surface &) override {}
 
 	void linearizeDepth(const Texture2D &sceneDepth);
 	void prefilterDepth();

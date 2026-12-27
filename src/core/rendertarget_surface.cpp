@@ -1,4 +1,4 @@
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -8,7 +8,7 @@ using namespace std::literals;
 namespace RGL::RenderTarget
 {
 
-static string_map<Texture2d *> s_all;
+static string_map<Surface *> s_all;
 
 std::vector<std::string_view> all_names()
 {
@@ -19,7 +19,7 @@ std::vector<std::string_view> all_names()
 	return names;
 }
 
-Texture2d *get(std::string_view name)
+Surface *get(std::string_view name)
 {
 	auto found = s_all.find(name);
 	if(found == s_all.end())
@@ -30,7 +30,7 @@ Texture2d *get(std::string_view name)
 // TODO: this is more of a "general" render target
 //   make a more texture-like specialization
 
-void Texture2d::create(std::string_view name, uint32_t width, uint32_t height, Color::Config color_cfg, Depth::Config depth_cfg)
+void Surface::create(std::string_view name, uint32_t width, uint32_t height, Color::Config color_cfg, Depth::Config depth_cfg)
 {
 	if(_fbo_id)
 		release();
@@ -120,7 +120,7 @@ void Texture2d::create(std::string_view name, uint32_t width, uint32_t height, C
 #endif
 }
 
-void Texture2d::attach(GLenum attachment, GLenum internal_format, GLuint texture_id, GLuint &rbo_id)
+void Surface::attach(GLenum attachment, GLenum internal_format, GLuint texture_id, GLuint &rbo_id)
 {
 	if(texture_id)
 		glNamedFramebufferTexture(_fbo_id, attachment, texture_id, 0);
@@ -133,7 +133,7 @@ void Texture2d::attach(GLenum attachment, GLenum internal_format, GLuint texture
 	}
 }
 
-void Texture2d::release()
+void Surface::release()
 {
 	if(not _name.empty())
 		s_all.erase(_name);
@@ -157,7 +157,7 @@ void Texture2d::release()
 		_depth_texture.Release();
 }
 
-void Texture2d::resize(size_t width, size_t height)
+void Surface::resize(size_t width, size_t height)
 {
 	if(_has_color)
 	{
@@ -227,49 +227,49 @@ void Texture2d::resize(size_t width, size_t height)
 	}
 }
 
-Texture2D &Texture2d::color_texture()
+Texture2D &Surface::color_texture()
 {
 	assert(_color_texture);
 	return _color_texture;
 }
 
-const Texture &Texture2d::color_texture() const
+const Texture &Surface::color_texture() const
 {
 	assert(_color_texture);
 	return _color_texture;
 }
 
-void Texture2d::bindTextureSampler(GLuint unit) const
+void Surface::bindTextureSampler(GLuint unit) const
 {
 	assert(_color_texture);
 	_color_texture.Bind(unit);
 }
 
-Texture2D &Texture2d::depth_texture()
+Texture2D &Surface::depth_texture()
 {
 	return _depth_texture;
 }
 
-const Texture &Texture2d::depth_texture() const
+const Texture &Surface::depth_texture() const
 {
 	return _depth_texture;
 }
 
-void Texture2d::bindDepthTextureSampler(GLuint unit) const
+void Surface::bindDepthTextureSampler(GLuint unit) const
 {
 	assert(_depth_texture);
 	_depth_texture.Bind(unit);
 }
 
-void Texture2d::bindShadowSampler(GLuint unit) const
+void Surface::bindShadowSampler(GLuint unit) const
 {
 	assert(_depth_texture);
 	if(not _shadow_view)
-		const_cast<Texture2d *>(this)->create_shadow_view();
+		const_cast<Surface *>(this)->create_shadow_view();
 	_shadow_view.Bind(unit);
 }
 
-bool Texture2d::create_shadow_view()
+bool Surface::create_shadow_view()
 {
 	auto descr = _depth_texture.CreateView();
 	if(not descr)
@@ -287,12 +287,12 @@ bool Texture2d::create_shadow_view()
 	return true;
 }
 
-void Texture2d::bindRenderTarget(BufferMask clear_mask)
+void Surface::bindRenderTarget(BufferMask clear_mask)
 {
 	bindRenderTarget({ 0, 0, m_metadata.width, m_metadata.height }, clear_mask);
 }
 
-void Texture2d::bindRenderTarget(glm::ivec4 rect, BufferMask clear_mask)
+void Surface::bindRenderTarget(glm::ivec4 rect, BufferMask clear_mask)
 {
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, _fbo_id);
 
@@ -317,31 +317,31 @@ void Texture2d::bindRenderTarget(glm::ivec4 rect, BufferMask clear_mask)
 	}
 }
 
-void Texture2d::bindImage(GLuint image_unit, ImageAccess access, uint32_t mip_level) const
+void Surface::bindImage(GLuint image_unit, ImageAccess access, uint32_t mip_level) const
 {
 	assert(_color_texture);
 	// TODO _color_texture.BindImage(image_unit, access, mip_level);
 	glBindImageTexture(image_unit, _color_texture.texture_id(), GLint(mip_level), GL_FALSE, 0, GLenum(access), _color_format);
 }
 
-void Texture2d::bindImageRead(GLuint image_unit, uint32_t mip_level) const
+void Surface::bindImageRead(GLuint image_unit, uint32_t mip_level) const
 {
 	bindImage(image_unit, ImageAccess::Read, mip_level);
 }
 
-void Texture2d::bindDepthImage(GLuint image_unit, ImageAccess access, uint32_t mip_level) const
+void Surface::bindDepthImage(GLuint image_unit, ImageAccess access, uint32_t mip_level) const
 {
 	assert(_depth_texture);
 	// TODO _depth_texture.BindImage(image_unit, access, mip_level);
 	glBindImageTexture(image_unit, _depth_texture.texture_id(), GLint(mip_level), GL_FALSE, 0, GLenum(access), _depth_format);
 }
 
-void Texture2d::bindDepthImageRead(GLuint image_unit, uint32_t mip_level) const
+void Surface::bindDepthImageRead(GLuint image_unit, uint32_t mip_level) const
 {
 	bindDepthImage(image_unit, ImageAccess::Read, mip_level);
 }
 
-void Texture2d::copyTo(Texture2d &dest, BufferMask mask, TextureFilteringParam filter) const
+void Surface::copyTo(Surface &dest, BufferMask mask, TextureFilteringParam filter) const
 {
 	if(not _has_color or not dest._has_color)
 		mask &= ~ColorBuffer;
@@ -357,7 +357,7 @@ void Texture2d::copyTo(Texture2d &dest, BufferMask mask, TextureFilteringParam f
 						   GLenum(filter));
 }
 
-void Texture2d::clear()
+void Surface::clear()
 {
 	if(_has_color)
 		fillColor({0, 0, 0, 0});
@@ -371,7 +371,7 @@ void Texture2d::clear()
 
 std::pair<GLenum, GLenum> _clear_format(GLenum internalFormat);
 
-void Texture2d::clear(const glm::uvec4 &rect)
+void Surface::clear(const glm::uvec4 &rect)
 {
 	if(_has_color)
 	{
@@ -411,46 +411,46 @@ void Texture2d::clear(const glm::uvec4 &rect)
 	}
 }
 
-void Texture2d::fillColor(const glm::vec4 &color)
+void Surface::fillColor(const glm::vec4 &color)
 {
 	assert(_has_color);
 	if(_has_color)
 		glClearNamedFramebufferfv(_fbo_id, GL_COLOR, 0, glm::value_ptr(color));
 }
 
-void Texture2d::fillDepth(float value)
+void Surface::fillDepth(float value)
 {
 	assert(_has_depth);
 	if(_has_depth)
 		glClearNamedFramebufferfv(_fbo_id, GL_DEPTH, 0, &value);
 }
 
-Texture2d::operator bool() const
+Surface::operator bool() const
 {
 	return _fbo_id
 		and ((_has_color and (_color_texture or _color_rbo_id))
 			 or (_has_depth and (_depth_texture or _depth_rbo_id)));
 }
 
-void Texture2d::SetFiltering(TextureFiltering type, TextureFilteringParam filtering)
+void Surface::SetFiltering(TextureFiltering type, TextureFilteringParam filtering)
 {
 	assert(_color_texture);
 	_color_texture.SetFiltering(type, filtering);
 }
 
-void Texture2d::SetWrapping(TextureWrappingAxis axis, TextureWrappingParam wrapping)
+void Surface::SetWrapping(TextureWrappingAxis axis, TextureWrappingParam wrapping)
 {
 	assert(_color_texture);
 	_color_texture.SetWrapping(axis, wrapping);
 }
 
-void Texture2d::SetDepthFiltering(TextureFiltering type, TextureFilteringParam filtering)
+void Surface::SetDepthFiltering(TextureFiltering type, TextureFilteringParam filtering)
 {
 	assert(_depth_texture);
 	_depth_texture.SetFiltering(type, filtering);
 }
 
-void Texture2d::SetDepthWrapping(TextureWrappingAxis axis, TextureWrappingParam wrapping)
+void Surface::SetDepthWrapping(TextureWrappingAxis axis, TextureWrappingParam wrapping)
 {
 	assert(_depth_texture);
 	_depth_texture.SetWrapping(axis, wrapping);

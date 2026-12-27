@@ -13,7 +13,7 @@
 #include "shader.h"
 #include "lights.h"
 #include "buffer_binds.h"
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "rendertarget_cube.h"
 #include "game_time.h"
 #include "gl_timer.h"
@@ -69,19 +69,19 @@ private:
 	void IrradianceConvolution      (const std::shared_ptr<RGL::RenderTarget::Cube> & cubemap_rt);
 	void PrefilterEnvCubemap        (const std::shared_ptr<RGL::RenderTarget::Cube>& cubemap_rt);
     void PrecomputeIndirectLight    (const std::filesystem::path & hdri_map_filepath);
-	void PrecomputeBRDF             (const std::shared_ptr<RGL::RenderTarget::Texture2d>& rt);
+	void PrecomputeBRDF             (const std::shared_ptr<RGL::RenderTarget::Surface>& rt);
 
 	void collectRelevantLights(const RGL::CameraView &view);
 	void cullScene(const RGL::CameraView &CameraView, RGL::QueryResult &pvs);
 	void renderScene(const glm::mat4 &view_projection, RGL::Shader &shader, RGL::MaterialCtrl matCtrl=RGL::UseMaterials);
-	void renderDepth(const glm::mat4 &view_projection, RGL::RenderTarget::Texture2d &target, const glm::ivec4 &rect={0,0,0,0});
+	void renderDepth(const glm::mat4 &view_projection, RGL::RenderTarget::Surface &target, const glm::ivec4 &rect={0,0,0,0});
 	void renderShadowMaps();
 	void renderSceneShadow(const RGL::QueryResult &objects, uint16_t shadow_idx, uint_fast8_t slot_idx, bool dynamic_only=false);
 	void renderShading(const RGL::CameraView &CameraView);
 	void renderLightGeometry();
 	void downloadAffectingLightSet();
 	void draw2d(const RGL::Texture &texture, BlendMode mode=BlendMode::Replace); // TODO: move to CoreApp
-	void draw2d(const RGL::Texture &source, RGL::RenderTarget::Texture2d &target, BlendMode blend=BlendMode::Replace); // TODO: move to CoreApp
+	void draw2d(const RGL::Texture &source, RGL::RenderTarget::Surface &target, BlendMode blend=BlendMode::Replace); // TODO: move to CoreApp
 	void draw2d(const RGL::Texture &texture, const glm::uvec2 &top_left, const glm::uvec2 &bottom_right); // TODO: move to CoreApp
 	void generateRandomAngles(RGL::Texture3D &texture, uint32_t size);
 	void loadScene(std::string_view name);
@@ -120,7 +120,7 @@ private:
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_env_cubemap_rt;
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_irradiance_cubemap_rt;
 	std::shared_ptr<RGL::RenderTarget::Cube>   m_prefiltered_env_map_rt;
-	std::shared_ptr<RGL::RenderTarget::Texture2d> m_brdf_lut_rt;
+	std::shared_ptr<RGL::RenderTarget::Surface> m_brdf_lut_rt;
 	// RGL::RenderTarget::Texture2d _shadow_atlas;
 
     std::shared_ptr<RGL::Shader> m_equirectangular_to_cubemap_shader;
@@ -151,7 +151,7 @@ private:
 
 	// GLuint m_depth_tex2D_id;
 	// GLuint m_depth_pass_fbo_id;
-	RGL::RenderTarget::Texture2d m_depth_pass_rt;
+	RGL::RenderTarget::Surface m_depth_pass_rt;
 
 	GLuint _empty_vao;
 
@@ -211,14 +211,14 @@ private:
 	RGL::TriggerState _triggerState;
 
 	// Tonemapping variables
-	RGL::RenderTarget::Texture2d _rt;
-	RGL::RenderTarget::Texture2d _pp_low_rt;
-	RGL::RenderTarget::Texture2d _pp_full_rt;
+	RGL::RenderTarget::Surface _rt;
+	RGL::RenderTarget::Surface _pp_low_rt;
+	RGL::RenderTarget::Surface _pp_full_rt;
 	RGL::Texture2D _pp_ao_result;
 	RGL::PP::Tonemapping m_tmo_pp;
 	float m_gamma;
 	RGL::PP::Volumetrics m_volumetrics_pp;
-	RGL::RenderTarget::Texture2d _final_rt;
+	RGL::RenderTarget::Surface _final_rt;
 
 	float _ibl_mip_level;
 	// TODO: need to test with actual HDR jpeg xl image (converting from hdr wasn't successful)

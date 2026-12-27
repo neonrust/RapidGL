@@ -378,7 +378,7 @@ void ZigApp::init_app()
 	_contact_shadow_buffer.Create(Window::width(), Window::height(), GL_R16F, 1);
 	assert(_contact_shadow_buffer);
 
-	m_brdf_lut_rt = std::make_shared<RenderTarget::Texture2d>();
+	m_brdf_lut_rt = std::make_shared<RenderTarget::Surface>();
 	m_brdf_lut_rt->create("brdf-lut", 512, 512, C::Texture | C::Float2);
 
 	m_irradiance_cubemap_rt = std::make_shared<RenderTarget::Cube>();
@@ -991,7 +991,7 @@ void ZigApp::PrefilterEnvCubemap(const std::shared_ptr<RenderTarget::Cube>&cubem
 	bindScreenRenderTarget();
 }
 
-void ZigApp::PrecomputeBRDF(const std::shared_ptr<RenderTarget::Texture2d>& rt)
+void ZigApp::PrecomputeBRDF(const std::shared_ptr<RenderTarget::Surface>& rt)
 {
     rt->bindRenderTarget();
     m_precompute_brdf->bind();
@@ -1665,7 +1665,7 @@ void ZigApp::draw2d(const Texture &texture, BlendMode blend)
 	glDepthMask(GL_TRUE);
 }
 
-void ZigApp::draw2d(const Texture &source, RenderTarget::Texture2d &target, BlendMode blend)
+void ZigApp::draw2d(const Texture &source, RenderTarget::Surface &target, BlendMode blend)
 {
 	// TODO: this setting blend mode should be a separate function
 
@@ -1861,7 +1861,7 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 	}
 }
 
-void ZigApp::renderDepth(const glm::mat4 &view_projection, RenderTarget::Texture2d &target, const glm::ivec4 &rect)
+void ZigApp::renderDepth(const glm::mat4 &view_projection, RenderTarget::Surface &target, const glm::ivec4 &rect)
 {
 	target.bindRenderTarget(rect, RenderTarget::DepthBuffer);
 

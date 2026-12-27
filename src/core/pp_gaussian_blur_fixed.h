@@ -2,15 +2,15 @@
 
 #include "postprocess.h"
 
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "shader.h"
 
 
 namespace RGL::PP
 {
 
-bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Texture2d &temp);
-void _blur_fixed_render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out, Shader &horizontal, Shader &vertical, RenderTarget::Texture2d &temp);
+bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp);
+void _blur_fixed_render(const RenderTarget::Surface &in, RenderTarget::Surface &out, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp);
 
 template<float Sigma>
 class BlurFixed : public PostProcess
@@ -22,12 +22,12 @@ public:
 	bool create(size_t width, size_t height);
 	operator bool () const override;
 
-	void render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out) override;
+	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
 
 private:
 	Shader _blur_horizontal;
 	Shader _blur_vertical;
-	RenderTarget::Texture2d _temp;
+	RenderTarget::Surface _temp;
 };
 
 template<float Sigma>
@@ -43,7 +43,7 @@ inline bool BlurFixed<Sigma>::create(size_t width, size_t height)
 }
 
 template<float Sigma>
-inline void BlurFixed<Sigma>::render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out)
+inline void BlurFixed<Sigma>::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
 {
 	_blur_fixed_render(in, out, _blur_horizontal, _blur_vertical, _temp);
 }

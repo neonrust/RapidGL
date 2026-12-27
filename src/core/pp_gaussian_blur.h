@@ -2,7 +2,7 @@
 
 #include "postprocess.h"
 
-#include "rendertarget_2d.h"
+#include "rendertarget_surface.h"
 #include "shader.h"
 
 
@@ -17,7 +17,7 @@ public:
 
 	void setSigma(float radius);
 
-	void render(const RenderTarget::Texture2d &in, RenderTarget::Texture2d &out) override;
+	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
 
 private:
 	void computeWeights(float sigma, size_t kernelSize);
@@ -25,7 +25,7 @@ private:
 private:
 	Shader _blur_horizontal;
 	Shader _blur_vertical;
-	RenderTarget::Texture2d _temp;
+	RenderTarget::Surface _temp;
 
 	static constexpr auto MAX_WEIGHTS = 33;  // MAX_SIZE + 1 in shader code
 
