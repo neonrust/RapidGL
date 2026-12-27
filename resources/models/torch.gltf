@@ -15,7 +15,18 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Torch"
+			"name":"Torch",
+			"rotation":[
+				0,
+				0,
+				-0.0016676768427714705,
+				1
+			],
+			"translation":[
+				-0.00036728382110595703,
+				0.00305359810590744,
+				0
+			]
 		}
 	],
 	"materials":[
@@ -128,41 +139,41 @@
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":90,
+			"count":271,
 			"max":[
 				0.9424271583557129,
 				0.22607649862766266,
-				0.030893627554178238
+				0.03258361294865608
 			],
 			"min":[
-				0.8657034635543823,
+				0.8655198216438293,
 				0.10594534873962402,
-				-0.030893627554178238
+				-0.031182028353214264
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":6,
 			"componentType":5126,
-			"count":90,
+			"count":271,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":7,
 			"componentType":5126,
-			"count":90,
+			"count":271,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":8,
 			"componentType":5126,
-			"count":90,
+			"count":271,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":9,
 			"componentType":5123,
-			"count":390,
+			"count":894,
 			"type":"SCALAR"
 		}
 	],
@@ -199,32 +210,32 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":1080,
+			"byteLength":3252,
 			"byteOffset":2028,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1080,
-			"byteOffset":3108,
+			"byteLength":3252,
+			"byteOffset":5280,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":720,
-			"byteOffset":4188,
+			"byteLength":2168,
+			"byteOffset":8532,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1440,
-			"byteOffset":4908,
+			"byteLength":4336,
+			"byteOffset":10700,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":780,
-			"byteOffset":6348,
+			"byteLength":1788,
+			"byteOffset":15036,
 			"target":34963
 		}
 	],
@@ -236,7 +247,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":7128,
+			"byteLength":16824,
 			"uri":"torch.bin"
 		}
 	]
