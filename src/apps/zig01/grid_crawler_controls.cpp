@@ -185,11 +185,11 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 					entities.emplace<component::GridMove>(entity_id, to_pos, crawler.facing, params.step_duration);
 				}
 			}
-		}
-		else if(commands.look_enable)
-		{
-			// TODO: allow free look
-			Log::debug("crawler free look");
+			else if(commands.look_enable)
+			{
+				// TODO: allow free look
+				Log::debug("crawler free look {}", commands.look);
+			}
 		}
 	}
 
