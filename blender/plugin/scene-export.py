@@ -2,6 +2,7 @@ import bpy
 from bpy_extras import anim_utils
 from mathutils import Matrix, Vector
 import sys
+import array
 from sys import float_info
 import math
 
@@ -1076,6 +1077,12 @@ class GameGltfSettings(PropertyGroup):
 		description="Write only the file name of each texture, no path (requires \"Keep Original\" and Images other than None)",
 		default=True,
 	)
+	triangulate_ngons: BoolProperty(
+		name="Triangulate n-gons",
+		description="Triangulate faces with more than 4 corners while exporting, so tangents can be calculated. "
+			"The meshes themselves are left untouched (requires \"Apply Modifiers\")",
+		default=True,
+	)
 
 
 def draw_gltf_export_options(context, layout):
@@ -1091,6 +1098,9 @@ def draw_gltf_export_options(context, layout):
 				body.label(text="Needs \"Keep Original\"", icon='INFO')
 			if getattr(operator, 'export_image_format', 'AUTO') == 'NONE':
 				body.label(text="Needs Images: Automatic (Material)", icon='INFO')
+		body.prop(settings, 'triangulate_ngons')
+		if settings.triangulate_ngons and operator is not None and not getattr(operator, 'export_apply', True):
+			body.label(text="Needs \"Apply Modifiers\" (Mesh)", icon='INFO')
 
 
 class glTF2ExportUserExtension:
@@ -1104,6 +1114,68 @@ class glTF2ExportUserExtension:
 		uri = gltf2_image.uri
 		if isinstance(uri, str):  # i.e. a reference to an original file, not image data to be written
 			gltf2_image.uri = uri.rsplit('/', 1)[-1]
+
+
+# Blender's tangent calculation (MikkTSpace) only handles triangles and quads, so the exporter
+# drops tangents for any mesh with n-gons. While exporting, such objects get a temporary
+# Triangulate modifier (n-gons only; quads are left as they are, keeping the triangulation
+# normal map bakes used). The exporter evaluates modifiers only with "Apply Modifiers".
+# Objects that already have modifiers get one too, since bevel/boolean etc. can create n-gons;
+# objects without modifiers and without n-gons are left alone, so they still share mesh data.
+
+EXPORT_TRIANGULATE_NAME = "Triangulate n-gons (game export, temporary)"
+
+def has_ngons(mesh):
+	count = len(mesh.polygons)
+	if count == 0:
+		return False
+	corners = array.array('i', bytes(4*count))
+	mesh.polygons.foreach_get('loop_total', corners)
+	return max(corners) > 4
+
+def remove_export_triangulation():
+	for obj in bpy.data.objects:
+		if obj.type == 'MESH' and obj.library is None:
+			modifier = obj.modifiers.get(EXPORT_TRIANGULATE_NAME)
+			if modifier is not None:
+				obj.modifiers.remove(modifier)
+
+def glTF2_pre_export_callback(export_settings):
+	'''called by the glTF exporter (for any enabled add-on), before it reads the scene'''
+	remove_export_triangulation()  # left over if an earlier export failed (the post callback doesn't run then)
+	if not bpy.context.scene.game_gltf.triangulate_ngons:
+		return
+	apply = export_settings.get('gltf_apply', False)
+	needs_apply, has_shape_keys = [], []
+	for obj in bpy.data.objects:
+		if obj.type != 'MESH' or obj.library is not None or not obj.users_scene:
+			continue
+		modified = len(obj.modifiers) > 0
+		ngons = has_ngons(obj.data)
+		if not apply:
+			if ngons:
+				needs_apply.append(obj.name)
+			continue
+		if not modified and not ngons:
+			continue
+		if not modified and obj.data.shape_keys is not None:
+			# with any modifier, the exporter drops the shape keys (morph targets)
+			has_shape_keys.append(obj.name)
+			continue
+		modifier = obj.modifiers.new(EXPORT_TRIANGULATE_NAME, 'TRIANGULATE')
+		modifier.min_vertices = 5  # n-gons only
+		modifier.keep_custom_normals = True
+		modifier.use_pin_to_last = True
+		modifier.show_expanded = False
+
+	log = export_settings['log']
+	if needs_apply:
+		log.warning('N-gons not triangulated, no tangents (needs "Apply Modifiers"): %s' % ', '.join(needs_apply), popup=True)
+	if has_shape_keys:
+		log.warning('N-gons not triangulated, no tangents (has shape keys, which a modifier would drop): %s' % ', '.join(has_shape_keys), popup=True)
+
+def glTF2_post_export_callback(export_settings):
+	remove_export_triangulation()
 
 # ----------------------------------------------------------------------------
 
