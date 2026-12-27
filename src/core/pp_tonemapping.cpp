@@ -21,7 +21,7 @@ void Tonemapping::create(uint32_t width, uint32_t height)
 	static const std::filesystem::path dir = FileSystem::getResourcesPath() / "shaders";
 	static constexpr glm::uvec2 eval_grid_size { 8, 8 };
 
-	_filter_rt.create("luma_filter"sv, std::bit_ceil(width / 2), std::bit_ceil(height / 2), RenderTarget::Color::Texture | RenderTarget::Color::HalfFloat, RenderTarget::Depth::None);
+	_filter_rt.create("luma_filter"sv, std::bit_ceil(width / 2), std::bit_ceil(height / 2), render_target::Color::Texture | render_target::Color::HalfFloat, render_target::Depth::None);
 	auto filter_width = _filter_rt.width();
 	_filter_lod = 0;
 	while(filter_width > eval_grid_size.x)
@@ -68,7 +68,7 @@ Tonemapping::operator bool() const
 	return bool(_calc_exposure) and bool(_tmo_shader);
 }
 
-void Tonemapping::render(const RGL::RenderTarget::Surface &in, RGL::RenderTarget::Surface &out)
+void Tonemapping::render(const RGL::render_target::Surface &in, RGL::render_target::Surface &out)
 {
 	in.copyTo(_filter_rt);
 	_filter_rt.color_texture().GenerateMipMaps();

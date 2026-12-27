@@ -9,7 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 std::vector<std::string_view> all_names();

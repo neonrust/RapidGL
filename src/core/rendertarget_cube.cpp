@@ -6,7 +6,7 @@
 #include "constants.h"
 
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 Cube::Cube()

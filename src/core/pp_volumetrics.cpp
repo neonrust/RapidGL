@@ -214,7 +214,7 @@ void Volumetrics::accumulate()
 	_accumulate_shader.invoke(num_groups);
 }
 
-void Volumetrics::render(const RenderTarget::Surface &, RenderTarget::Surface &out)
+void Volumetrics::render(const render_target::Surface &, render_target::Surface &out)
 {
 	// TODO: apply the accumulated fog/scattering in pbr_clustered.frag instead?
 	//   rendering it as a 2d

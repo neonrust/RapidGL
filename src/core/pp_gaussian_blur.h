@@ -17,7 +17,7 @@ public:
 
 	void setSigma(float radius);
 
-	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
+	void render(const render_target::Surface &in, render_target::Surface &out) override;
 
 private:
 	void computeWeights(float sigma, size_t kernelSize);
@@ -25,7 +25,7 @@ private:
 private:
 	Shader _blur_horizontal;
 	Shader _blur_vertical;
-	RenderTarget::Surface _temp;
+	render_target::Surface _temp;
 
 	static constexpr auto MAX_WEIGHTS = 33;  // MAX_SIZE + 1 in shader code
 

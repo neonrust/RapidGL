@@ -5,7 +5,7 @@
 
 using namespace std::literals;
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 static string_map<Surface *> s_all;

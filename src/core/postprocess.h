@@ -4,7 +4,7 @@
 #include <utility>
 #include <string_view>
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 class Surface;
 }
@@ -37,7 +37,7 @@ public:
 	inline Quality quality() const { return _quality; }
 	virtual inline void setQuality(Quality quality) { _quality = quality; }
 
-	virtual void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) = 0;
+	virtual void render(const render_target::Surface &in, render_target::Surface &out) = 0;
 
 protected:
 	virtual inline bool loadShaders() { return true; };

@@ -7,7 +7,7 @@
 
 using namespace std::literals;
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 bool check_fbo(GLuint fbo_id)

@@ -9,8 +9,8 @@
 namespace RGL::PP
 {
 
-bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp);
-void _blur_fixed_render(const RenderTarget::Surface &in, RenderTarget::Surface &out, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp);
+bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, render_target::Surface &temp);
+void _blur_fixed_render(const render_target::Surface &in, render_target::Surface &out, Shader &horizontal, Shader &vertical, render_target::Surface &temp);
 
 template<float Sigma>
 class BlurFixed : public PostProcess
@@ -22,12 +22,12 @@ public:
 	bool create(size_t width, size_t height);
 	operator bool () const override;
 
-	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
+	void render(const render_target::Surface &in, render_target::Surface &out) override;
 
 private:
 	Shader _blur_horizontal;
 	Shader _blur_vertical;
-	RenderTarget::Surface _temp;
+	render_target::Surface _temp;
 };
 
 template<float Sigma>
@@ -43,7 +43,7 @@ inline bool BlurFixed<Sigma>::create(size_t width, size_t height)
 }
 
 template<float Sigma>
-inline void BlurFixed<Sigma>::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
+inline void BlurFixed<Sigma>::render(const render_target::Surface &in, render_target::Surface &out)
 {
 	_blur_fixed_render(in, out, _blur_horizontal, _blur_vertical, _temp);
 }

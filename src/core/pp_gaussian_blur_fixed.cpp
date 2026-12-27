@@ -9,7 +9,7 @@ using namespace std::literals;
 namespace RGL::PP
 {
 
-bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp)
+bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizontal, Shader &vertical, render_target::Surface &temp)
 {
 	assert(sigma == 1.f or sigma == 1.5f or sigma == 2.f or sigma == 3.f);
 
@@ -62,13 +62,13 @@ bool _blur_fixed_init(size_t width, size_t height, float sigma, Shader &horizont
 	assert(bool(horizontal));
 	horizontal.setPostBarrier(Shader::Barrier::Image);
 
-	temp.create("blur temp", width, height, RenderTarget::Color::HalfFloat | RenderTarget::Color::Texture, RenderTarget::Depth::None);
+	temp.create("blur temp", width, height, render_target::Color::HalfFloat | render_target::Color::Texture, render_target::Depth::None);
 	temp.SetFiltering(TextureFiltering::Minify, TextureFilteringParam::LinearMipNearest);
 
 	return false;
 }
 
-void _blur_fixed_render(const RenderTarget::Surface &in, RenderTarget::Surface &out, Shader &horizontal, Shader &vertical, RenderTarget::Surface &temp)
+void _blur_fixed_render(const render_target::Surface &in, render_target::Surface &out, Shader &horizontal, Shader &vertical, render_target::Surface &temp)
 {
 	static constexpr size_t group_size = 64; // MAX_SIZE + 1 in shader code
 

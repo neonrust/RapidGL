@@ -2,7 +2,7 @@
 
 #include "glad/glad.h"
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 namespace Color

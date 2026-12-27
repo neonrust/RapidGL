@@ -23,7 +23,7 @@ class Scene;
 struct QueryResult;
 
 
-class ShadowAtlas : public RenderTarget::Surface
+class ShadowAtlas : public render_target::Surface
 {
 public:
 	using TimeT = std::chrono::steady_clock::time_point;

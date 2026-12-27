@@ -23,7 +23,7 @@ using namespace RGL;
 
 void ImGui_ImageEx(ImTextureID texture_id, ImVec2 size, ImVec2 uv1, ImVec2 uv0, GLuint shader_id);
 
-void visualize_3d_texture(const Texture3D &t3, RenderTarget::Surface &out, Shader &shader);
+void visualize_3d_texture(const Texture3D &t3, render_target::Surface &out, Shader &shader);
 
 
 inline ImVec2 operator + (const ImVec2 &A, const ImVec2 &B)
@@ -507,8 +507,8 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			static int current_image = 9;
 			ImGui::Combo("Render target", &current_image, rt_names, std::size(rt_names));
 
-			RenderTarget::Surface *rt = nullptr;
-			RenderTarget::Cube *rtc = nullptr;
+			render_target::Surface *rt = nullptr;
+			render_target::Cube *rtc = nullptr;
 			const Texture2D *t2 = nullptr;
 			const Texture3D *t3 = nullptr;
 
@@ -524,7 +524,7 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 			case  7: rt = &_pp_full_rt; break;
 			case  8: rt = &_final_rt; break;
 			case  9: rt = &_shadow_atlas; break;
-			case 10: rt = RGL::RenderTarget::get("luma_filter"); break;
+			case 10: rt = RGL::render_target::get("luma_filter"); break;
 			// 2d
 			case 11: t2 = &m_gtao_pp.linearDepthTexture(); break;
 			case 12: t2 = &m_gtao_pp.filteredDepthTexture(); break;
@@ -559,9 +559,9 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 
 				const ImVec2 img_size { win_width, float(win_width)/aspect };
 
-				static RenderTarget::Surface tex3d_rt;
+				static render_target::Surface tex3d_rt;
 				if(not tex3d_rt)
-					tex3d_rt.create("tex3d-preview", 512, 512, RenderTarget::Color::Texture, RenderTarget::Depth::None);
+					tex3d_rt.create("tex3d-preview", 512, 512, render_target::Color::Texture, render_target::Depth::None);
 
 				static int major_axis { 2 };
 				ImGui::Combo("Major axis", &major_axis, "X\0Y\0Z\0");
@@ -969,7 +969,7 @@ void ImGui_ImageEx(ImTextureID texture_id, ImVec2 size, ImVec2 uv0, ImVec2 uv1, 
 	dl->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
 }
 
-void visualize_3d_texture(const Texture3D &t3, RenderTarget::Surface &out, Shader &shader)
+void visualize_3d_texture(const Texture3D &t3, render_target::Surface &out, Shader &shader)
 {
 	// TODO: visualize the 3d texture, somehow.
 	//   render to 'out'

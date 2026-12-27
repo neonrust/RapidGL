@@ -20,7 +20,7 @@ public:
 
 	void setLevelLimit(size_t limit);
 
-	void render(const RenderTarget::Surface &in, RenderTarget::Surface &out) override;
+	void render(const render_target::Surface &in, render_target::Surface &out) override;
 
 private:
 	void computeWeights();

@@ -55,7 +55,7 @@ public:
 	void cull_lights();
 	void inject();
 	void accumulate();
-	void render(const RenderTarget::Surface &, RenderTarget::Surface &out) override;
+	void render(const render_target::Surface &, render_target::Surface &out) override;
 
 	// 0 = current injection, 1 = previous injection, 2 = depth accumulation
 	const Texture3D &froxel_texture(uint32_t index=0) const;

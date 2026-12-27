@@ -102,8 +102,8 @@ bool ShadowAtlas::create()
 {
 	const auto size = _allocator.size();
 
-	namespace C = RenderTarget::Color;
-	namespace D = RenderTarget::Depth;
+	namespace C = render_target::Color;
+	namespace D = render_target::Depth;
 
 	Surface::create("shadow-atlas", size, size, C::None, D::Texture | D::Float | D::NoMips);
 

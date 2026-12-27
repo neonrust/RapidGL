@@ -349,8 +349,8 @@ void ZigApp::init_app()
 	else
 		Log::error("Could not load texture %s", ltc_lut_amp_path.string());
 
-	namespace C = RenderTarget::Color;
-	namespace D = RenderTarget::Depth;
+	namespace C = render_target::Color;
+	namespace D = render_target::Depth;
 
 	// Create depth pre-pass render target
 	m_depth_pass_rt.create("depth-pass", Window::width(), Window::height(), C::None, D::Texture);
@@ -371,21 +371,21 @@ void ZigApp::init_app()
 	_final_rt.create("final", Window::width(), Window::height(), C::Default, D::None);
 	_final_rt.SetFiltering(TextureFiltering::Minify, TextureFilteringParam::LinearMipNearest); // not necessary?
 
-	m_env_cubemap_rt = std::make_shared<RenderTarget::Cube>();
+	m_env_cubemap_rt = std::make_shared<render_target::Cube>();
 	m_env_cubemap_rt->create("env", 2048, 2048);
 
 	_shadow_atlas.create();
 	_contact_shadow_buffer.Create(Window::width(), Window::height(), GL_R16F, 1);
 	assert(_contact_shadow_buffer);
 
-	m_brdf_lut_rt = std::make_shared<RenderTarget::Surface>();
+	m_brdf_lut_rt = std::make_shared<render_target::Surface>();
 	m_brdf_lut_rt->create("brdf-lut", 512, 512, C::Texture | C::Float2);
 
-	m_irradiance_cubemap_rt = std::make_shared<RenderTarget::Cube>();
+	m_irradiance_cubemap_rt = std::make_shared<render_target::Cube>();
     m_irradiance_cubemap_rt->set_position(glm::vec3(0.0));
 	m_irradiance_cubemap_rt->create("irradiance", 32, 32);
 
-	m_prefiltered_env_map_rt = std::make_shared<RenderTarget::Cube>();
+	m_prefiltered_env_map_rt = std::make_shared<render_target::Cube>();
     m_prefiltered_env_map_rt->set_position(glm::vec3(0.0));
 	m_prefiltered_env_map_rt->create("prefiltered-env", 512, 512);
 
@@ -922,7 +922,7 @@ void ZigApp::PrecomputeIndirectLight(const std::filesystem::path& hdri_map_filep
 	PrefilterEnvCubemap(m_prefiltered_env_map_rt);
 }
 
-void ZigApp::HdrEquirectangularToCubemap(const std::shared_ptr<RenderTarget::Cube>& cubemap_rt, const std::shared_ptr<Texture2D>& equirectangular_map)
+void ZigApp::HdrEquirectangularToCubemap(const std::shared_ptr<render_target::Cube>& cubemap_rt, const std::shared_ptr<Texture2D>& equirectangular_map)
 {
 	// Update all faces per frame
 	m_equirectangular_to_cubemap_shader->bind();
@@ -940,7 +940,7 @@ void ZigApp::HdrEquirectangularToCubemap(const std::shared_ptr<RenderTarget::Cub
 	glViewport(0, 0, GLsizei(Window::width()), GLsizei(Window::height()));
 }
 
-void ZigApp::IrradianceConvolution(const std::shared_ptr<RenderTarget::Cube>&cubemap_rt)
+void ZigApp::IrradianceConvolution(const std::shared_ptr<render_target::Cube>&cubemap_rt)
 {
 	// Update all faces per frame
 	m_irradiance_convolution_shader->bind();
@@ -958,7 +958,7 @@ void ZigApp::IrradianceConvolution(const std::shared_ptr<RenderTarget::Cube>&cub
 	glViewport(0, 0, GLsizei(Window::width()), GLsizei(Window::height()));
 }
 
-void ZigApp::PrefilterEnvCubemap(const std::shared_ptr<RenderTarget::Cube>&cubemap_rt)
+void ZigApp::PrefilterEnvCubemap(const std::shared_ptr<render_target::Cube>&cubemap_rt)
 {
 	m_prefilter_env_map_shader->bind();
 	m_prefilter_env_map_shader->setUniform("u_projection"sv, cubemap_rt->projection());
@@ -991,7 +991,7 @@ void ZigApp::PrefilterEnvCubemap(const std::shared_ptr<RenderTarget::Cube>&cubem
 	bindScreenRenderTarget();
 }
 
-void ZigApp::PrecomputeBRDF(const std::shared_ptr<RenderTarget::Surface>& rt)
+void ZigApp::PrecomputeBRDF(const std::shared_ptr<render_target::Surface>& rt)
 {
     rt->bindRenderTarget();
     m_precompute_brdf->bind();
@@ -1075,7 +1075,7 @@ void ZigApp::render()
 	renderDepth(m_camera.projectionTransform() * m_camera.viewTransform(), m_depth_pass_rt);
 
 	// Blit depth info to our main render target
-	m_depth_pass_rt.copyTo(_rt, RenderTarget::DepthBuffer, TextureFilteringParam::Nearest);
+	m_depth_pass_rt.copyTo(_rt, render_target::DepthBuffer, TextureFilteringParam::Nearest);
 
 	if(auto d = _gl_timers["z-prepass"].elapsed<microseconds>(); d)
 		m_depth_time.add(*d);
@@ -1150,7 +1150,7 @@ void ZigApp::render()
 	// ------------------------------------------------------------------
 	_gl_timers["shading"].start();
 
-	_rt.bindRenderTarget(RenderTarget::ColorBuffer);
+	_rt.bindRenderTarget(render_target::ColorBuffer);
 
 	renderShading(m_camera);
 
@@ -1665,7 +1665,7 @@ void ZigApp::draw2d(const Texture &texture, BlendMode blend)
 	glDepthMask(GL_TRUE);
 }
 
-void ZigApp::draw2d(const Texture &source, RenderTarget::Surface &target, BlendMode blend)
+void ZigApp::draw2d(const Texture &source, render_target::Surface &target, BlendMode blend)
 {
 	// TODO: this setting blend mode should be a separate function
 
@@ -1691,7 +1691,7 @@ void ZigApp::draw2d(const Texture &source, RenderTarget::Surface &target, BlendM
 	}
 
 	source.Bind(0);
-	target.bindRenderTarget(RenderTarget::NoBuffer);
+	target.bindRenderTarget(render_target::NoBuffer);
 
 	m_fsq_shader->bind();
 	glBindVertexArray(_empty_vao);
@@ -1861,9 +1861,9 @@ void ZigApp::renderScene(const glm::mat4 &view_projection, Shader &shader, RGL::
 	}
 }
 
-void ZigApp::renderDepth(const glm::mat4 &view_projection, RenderTarget::Surface &target, const glm::ivec4 &rect)
+void ZigApp::renderDepth(const glm::mat4 &view_projection, render_target::Surface &target, const glm::ivec4 &rect)
 {
-	target.bindRenderTarget(rect, RenderTarget::DepthBuffer);
+	target.bindRenderTarget(rect, render_target::DepthBuffer);
 
 	glDepthMask(GL_TRUE);
 	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);

@@ -16,7 +16,7 @@ bool Blur::create(size_t width, size_t height)
 	_blur_vertical.link();
 	_blur_vertical.setPostBarrier(Shader::Barrier::Image);
 
-	_temp.create("blur-temp", width, height, RenderTarget::Color::Default, RenderTarget::Depth::None);
+	_temp.create("blur-temp", width, height, render_target::Color::Default, render_target::Depth::None);
 	_temp.SetFiltering(TextureFiltering::Minify, TextureFilteringParam::LinearMipNearest);
 
 	return false;
@@ -92,7 +92,7 @@ void Blur::computeWeights(float sigma, size_t kernelSize)
 	}
 }
 
-void Blur::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
+void Blur::render(const render_target::Surface &in, render_target::Surface &out)
 {
 	static constexpr size_t group_size = 64; // MAX_SIZE + 1 in shader code
 

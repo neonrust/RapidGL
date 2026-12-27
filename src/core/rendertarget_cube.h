@@ -5,7 +5,7 @@
 #include "texture.h"
 #include "rendertarget_common.h"
 
-namespace RGL::RenderTarget
+namespace RGL::render_target
 {
 
 // TODO: inherit from TextureCubeMap

@@ -30,7 +30,7 @@ struct Tonemapping : public PostProcess
 	inline glm::vec2 lumaRange() const { return _luma_range; }
 	void setAdaptationRate(float units_per_second_to_brighter,float units_per_second_to_darker);
 
-	void render(const RGL::RenderTarget::Surface &in, RGL::RenderTarget::Surface &out) override;
+	void render(const RGL::render_target::Surface &in, RGL::render_target::Surface &out) override;
 
 
 private:
@@ -39,7 +39,7 @@ private:
 private:
 	float _frame_time;
 	RGL::Shader _calc_exposure;
-	RGL::RenderTarget::Surface _filter_rt;
+	RGL::render_target::Surface _filter_rt;
 	uint32_t _filter_lod;
 	RGL::buffer::Storage<float> _exposure_regulation_ssbo;
 	RGL::Shader _tmo_shader;

@@ -44,7 +44,7 @@ Bloom::operator bool() const
 	return _upscale_shader and _downscale_shader and _dirt_texture;
 }
 
-void Bloom::render(const RenderTarget::Surface &in, RenderTarget::Surface &out)
+void Bloom::render(const render_target::Surface &in, render_target::Surface &out)
 {
 	// Bloom: downscale
 	_downscale_shader.bind();

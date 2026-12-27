@@ -65,23 +65,23 @@ private:
 	void updateLightsSSBOs();
 
 	void bindScreenRenderTarget();
-	void HdrEquirectangularToCubemap(const std::shared_ptr<RGL::RenderTarget::Cube> & cubemap_rt, const std::shared_ptr<RGL::Texture2D> & m_equirectangular_map);
-	void IrradianceConvolution      (const std::shared_ptr<RGL::RenderTarget::Cube> & cubemap_rt);
-	void PrefilterEnvCubemap        (const std::shared_ptr<RGL::RenderTarget::Cube>& cubemap_rt);
+	void HdrEquirectangularToCubemap(const std::shared_ptr<RGL::render_target::Cube> & cubemap_rt, const std::shared_ptr<RGL::Texture2D> & m_equirectangular_map);
+	void IrradianceConvolution      (const std::shared_ptr<RGL::render_target::Cube> & cubemap_rt);
+	void PrefilterEnvCubemap        (const std::shared_ptr<RGL::render_target::Cube>& cubemap_rt);
     void PrecomputeIndirectLight    (const std::filesystem::path & hdri_map_filepath);
-	void PrecomputeBRDF             (const std::shared_ptr<RGL::RenderTarget::Surface>& rt);
+	void PrecomputeBRDF             (const std::shared_ptr<RGL::render_target::Surface>& rt);
 
 	void collectRelevantLights(const RGL::CameraView &view);
 	void cullScene(const RGL::CameraView &CameraView, RGL::QueryResult &pvs);
 	void renderScene(const glm::mat4 &view_projection, RGL::Shader &shader, RGL::MaterialCtrl matCtrl=RGL::UseMaterials);
-	void renderDepth(const glm::mat4 &view_projection, RGL::RenderTarget::Surface &target, const glm::ivec4 &rect={0,0,0,0});
+	void renderDepth(const glm::mat4 &view_projection, RGL::render_target::Surface &target, const glm::ivec4 &rect={0,0,0,0});
 	void renderShadowMaps();
 	void renderSceneShadow(const RGL::QueryResult &objects, uint16_t shadow_idx, uint_fast8_t slot_idx, bool dynamic_only=false);
 	void renderShading(const RGL::CameraView &CameraView);
 	void renderLightGeometry();
 	void downloadAffectingLightSet();
 	void draw2d(const RGL::Texture &texture, BlendMode mode=BlendMode::Replace); // TODO: move to CoreApp
-	void draw2d(const RGL::Texture &source, RGL::RenderTarget::Surface &target, BlendMode blend=BlendMode::Replace); // TODO: move to CoreApp
+	void draw2d(const RGL::Texture &source, RGL::render_target::Surface &target, BlendMode blend=BlendMode::Replace); // TODO: move to CoreApp
 	void draw2d(const RGL::Texture &texture, const glm::uvec2 &top_left, const glm::uvec2 &bottom_right); // TODO: move to CoreApp
 	void generateRandomAngles(RGL::Texture3D &texture, uint32_t size);
 	void loadScene(std::string_view name);
@@ -117,10 +117,10 @@ private:
 	float m_camera_fov { 80.f };  // UI only; the camera entity's CameraPerspective is the real value
 	glm::mat4 m_cluster_projection { 0.f };  // the projection the shading cluster grid was last generated for
 
-	std::shared_ptr<RGL::RenderTarget::Cube>   m_env_cubemap_rt;
-	std::shared_ptr<RGL::RenderTarget::Cube>   m_irradiance_cubemap_rt;
-	std::shared_ptr<RGL::RenderTarget::Cube>   m_prefiltered_env_map_rt;
-	std::shared_ptr<RGL::RenderTarget::Surface> m_brdf_lut_rt;
+	std::shared_ptr<RGL::render_target::Cube>   m_env_cubemap_rt;
+	std::shared_ptr<RGL::render_target::Cube>   m_irradiance_cubemap_rt;
+	std::shared_ptr<RGL::render_target::Cube>   m_prefiltered_env_map_rt;
+	std::shared_ptr<RGL::render_target::Surface> m_brdf_lut_rt;
 	// RGL::RenderTarget::Texture2d _shadow_atlas;
 
     std::shared_ptr<RGL::Shader> m_equirectangular_to_cubemap_shader;
@@ -151,7 +151,7 @@ private:
 
 	// GLuint m_depth_tex2D_id;
 	// GLuint m_depth_pass_fbo_id;
-	RGL::RenderTarget::Surface m_depth_pass_rt;
+	RGL::render_target::Surface m_depth_pass_rt;
 
 	GLuint _empty_vao;
 
@@ -211,14 +211,14 @@ private:
 	RGL::TriggerState _triggerState;
 
 	// Tonemapping variables
-	RGL::RenderTarget::Surface _rt;
-	RGL::RenderTarget::Surface _pp_low_rt;
-	RGL::RenderTarget::Surface _pp_full_rt;
+	RGL::render_target::Surface _rt;
+	RGL::render_target::Surface _pp_low_rt;
+	RGL::render_target::Surface _pp_full_rt;
 	RGL::Texture2D _pp_ao_result;
 	RGL::PP::Tonemapping m_tmo_pp;
 	float m_gamma;
 	RGL::PP::Volumetrics m_volumetrics_pp;
-	RGL::RenderTarget::Surface _final_rt;
+	RGL::render_target::Surface _final_rt;
 
 	float _ibl_mip_level;
 	// TODO: need to test with actual HDR jpeg xl image (converting from hdr wasn't successful)
