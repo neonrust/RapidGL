@@ -144,9 +144,9 @@ COL(1); ImGui::Text("%4ld µs", (time).count())
 					perspective.vertical_fov = glm::radians(m_camera_fov);
 				});
 			}
-			static float target_fps = static_cast<float>(1.0 / m_frame_time);
+			static float target_fps = static_cast<float>(1.0 / _delta_time);
 			if(ImGui::SliderFloat("Target FPS", &target_fps, 5.f, 200.f))
-				m_frame_time = 1.f / target_fps;
+				_delta_time = 1.f / target_fps;
 		}
 
 		if(ImGui::CollapsingHeader("Lighting"))//, ImGuiTreeNodeFlags_DefaultOpen))

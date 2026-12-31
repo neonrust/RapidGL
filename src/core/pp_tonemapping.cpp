@@ -103,9 +103,9 @@ void Tonemapping::setBrightness(float brighrness)
 	_calc_exposure.setUniform("u_brightness"sv, brighrness);
 }
 
-void Tonemapping::setFrameTime(float frame_time)
+void Tonemapping::setFrameTime(float delta_time)
 {
-	_calc_exposure.setUniform("u_frame_time"sv, frame_time);
+	_calc_exposure.setUniform("u_delta_time"sv, delta_time);
 }
 
 void Tonemapping::setGamma(float gamma)

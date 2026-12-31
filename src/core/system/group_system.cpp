@@ -19,7 +19,7 @@ std::shared_ptr<Group> Group::add_group(std::string_view name)
 	return std::dynamic_pointer_cast<Group>(add<Group>(name, entities()));
 }
 
-void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time)
+void Group::update(entt::registry &entities, std::chrono::nanoseconds delta_time)
 {
 	if(not enabled)
 		return;
@@ -38,7 +38,7 @@ void Group::update(entt::registry &entities, std::chrono::nanoseconds frame_time
 			const auto t0 = steady_clock::now();
 #endif
 
-			system->update(entities, frame_time);
+			system->update(entities, delta_time);
 
 #if defined(_DEBUG)
 			const auto t1 = steady_clock::now();

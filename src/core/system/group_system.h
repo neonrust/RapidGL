@@ -15,7 +15,7 @@ public:
 	
 	std::shared_ptr<Group> add_group(std::string_view name);
 
-	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
+	void update(entt::registry &entities, std::chrono::nanoseconds delta_time) override;
 };
 
 } // RGL::system

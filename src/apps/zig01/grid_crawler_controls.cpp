@@ -150,9 +150,9 @@ GridCrawlerControls::GridCrawlerControls(float grid_size) :
 	_map.confirm_move     = [](auto, auto) {};
 }
 
-void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds frame_time)
+void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds delta_time)
 {
-	const auto frame_time_f = float(duration_cast<RGL::seconds_f>(frame_time).count());
+	const auto delta_time_f = float(duration_cast<RGL::seconds_f>(delta_time).count());
 
 	const auto players = entities.view<RGL::component::PlayerControlled, component::GridCrawlerState, component::GridMovementParams, RGL::component::Transform>();
 	for(const auto &[entity_id, player, crawler, params, transform]: players.each())
@@ -217,7 +217,7 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 			// TODO: store 'start' in `GridMove` and compute `elapsed` on the fly
 			//   that way, we don't need to update the `GridMove` component every time
 			//   (and GridCrawlerControls needs to keep track of `now`)
-			move.elapsed += frame_time;
+			move.elapsed += delta_time;
 			const float t = std::min(1.f, float(move.elapsed / move.duration));
 			bool update_move { false };
 
@@ -269,7 +269,7 @@ void GridCrawlerControls::update(entt::registry &entities, [[maybe_unused]] std:
 		}
 
 		const auto diff = pos - transform.position();
-		const auto velocity = diff / frame_time_f;
+		const auto velocity = diff / delta_time_f;
 		entities.emplace_or_replace<RGL::component::VelocityIntent>(entity_id, velocity);
 
 		const auto orientation = glm::angleAxis(yaw, AXIS_Y);

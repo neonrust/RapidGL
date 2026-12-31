@@ -158,7 +158,7 @@ bool AnimationSystem::play(std::string_view name, seconds_f elapsed, const glm::
 
 // ----------------------------------------------------------------------------
 
-void AnimationSystem::update(entt::registry &, std::chrono::nanoseconds frame_time)
+void AnimationSystem::update(entt::registry &, std::chrono::nanoseconds delta_time)
 {
 	for(const auto &[name, ctrl]: _active)
 	{

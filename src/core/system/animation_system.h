@@ -72,7 +72,7 @@ public:
 
 	bool is_playing(std::string_view name) const;
 
-	void update(entt::registry &, std::chrono::nanoseconds frame_time) override;
+	void update(entt::registry &, std::chrono::nanoseconds delta_time) override;
 
 	std::vector<std::string_view> names() const;
 

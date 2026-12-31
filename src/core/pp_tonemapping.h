@@ -23,7 +23,7 @@ struct Tonemapping : public PostProcess
 	float manualExposure() const { return _manual_exposure; }
 
 	void setBrightness(float brighrness);
-	void setFrameTime(float frame_time);
+	void setFrameTime(float delta_time);
 	void setGamma(float gamma);
 	void setSaturation(float saturation);
 	void setLumaRange(float darkest, float brightest);
@@ -37,7 +37,7 @@ private:
 	std::vector<float> generateWeights(glm::uvec2 grid_size);
 
 private:
-	float _frame_time;
+	float _delta_time;
 	RGL::Shader _calc_exposure;
 	RGL::render_target::Surface _filter_rt;
 	uint32_t _filter_lod;

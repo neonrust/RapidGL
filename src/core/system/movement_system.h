@@ -16,7 +16,7 @@ public:
 	
 	void set_params(entt::registry &entities, entt::entity entity_id, float max_speed, float max_acceleration=DONT_CARE, float max_turn_rate=DONT_CARE);
 	
-	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
+	void update(entt::registry &entities, std::chrono::nanoseconds delta_time) override;
 };
 
 } // RGL

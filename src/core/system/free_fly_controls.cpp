@@ -23,7 +23,7 @@ FreeFlyControls::FreeFlyControls() :
 {
 }
 
-void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds frame_time)
+void FreeFlyControls::update(entt::registry &entities, [[maybe_unused]] std::chrono::nanoseconds delta_time)
 {
 	const auto fly_players = entities.view<component::PlayerControlled, component::Transform>();
 	for(const auto &[entity_id, player, transform]: fly_players.each())

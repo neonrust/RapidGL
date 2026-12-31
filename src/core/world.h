@@ -17,7 +17,7 @@ public:
 
 	using system::Group::update;
 
-	void update(std::chrono::nanoseconds frame_time);
+	void update(std::chrono::nanoseconds delta_time);
 
 private:
 	entt::registry _entities;

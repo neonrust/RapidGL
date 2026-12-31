@@ -33,7 +33,7 @@ struct Time
 
 private:
 	TimePoint _game_time;
-	Duration  _frame_time { std::chrono::microseconds(0) };
+	Duration  _delta_time { std::chrono::microseconds(0) };
 
 	uint64_t _frame_count;
 

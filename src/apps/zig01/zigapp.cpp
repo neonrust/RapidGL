@@ -642,9 +642,9 @@ void ZigApp::input()
     }
 }
 
-void ZigApp::update(nanoseconds frame_time)
+void ZigApp::update(nanoseconds delta_time)
 {
-	// Log::debug(" frame_time: {}", delta_time.count() / 1000);
+	// Log::debug(" delta_time: {}", delta_time.count() / 1000);
 
 	if(0) {
 		static struct _M
@@ -662,11 +662,11 @@ void ZigApp::update(nanoseconds frame_time)
 		Log::debug("mouse: {:.2f}", m.mouse.value());
 	}
 
-	_running_time += seconds_f(frame_time);
-	m_tmo_pp.setFrameTime(float(seconds_f(frame_time).count()));
+	_running_time += seconds_f(delta_time);
+	m_tmo_pp.setFrameTime(float(seconds_f(delta_time).count()));
 
 
-	_world.update(frame_time);
+	_world.update(delta_time);
 
 
 	// TODO: wrap in a "trigger system" ?

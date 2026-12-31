@@ -25,7 +25,7 @@ public:
 
 	void register_subscriptions(entt::registry &entities) override;
 
-	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
+	void update(entt::registry &entities, std::chrono::nanoseconds delta_time) override;
 
 	bool set_active(std::string_view name);
 	bool set_active(entt::entity camera_id);

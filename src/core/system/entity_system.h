@@ -23,7 +23,7 @@ public:
 	virtual void on_pre_add([[maybe_unused]] Container &container) {};
 	virtual void on_post_add([[maybe_unused]] Container &container) {};
 
-	virtual void update(entt::registry &entities, std::chrono::nanoseconds frame_time) = 0;
+	virtual void update(entt::registry &entities, std::chrono::nanoseconds delta_time) = 0;
 
 public:
 	std::string _name;

@@ -53,7 +53,7 @@ public:
 public:
 	FreeFlyControls();
 
-	void update(entt::registry &entities, std::chrono::nanoseconds frame_time) override;
+	void update(entt::registry &entities, std::chrono::nanoseconds delta_time) override;
 
 	void attach_player(entt::registry &entities, entt::entity entity_id, uint32_t player_id);
 	void attach_player(entt::registry &entities, entt::entity entity_id, uint32_t player_id, const FreeFlyBinds &binds);

@@ -14,9 +14,9 @@ MovementSystem::MovementSystem() :
 {
 }
 
-void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds frame_time)
+void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds delta_time)
 {
-	const auto frame_time_f = float(duration_cast<seconds_f>(frame_time).count());
+	const auto delta_time_f = float(duration_cast<seconds_f>(delta_time).count());
 
 	auto cap = [](glm::vec3 v, float max) -> glm::vec3 {
 		const auto len_sq = glm::dot(v, v);
@@ -35,7 +35,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 		if(const auto *acc_intent = entities.try_get<component::AccelerationIntent>(entity_id))
 			acc += acc_intent->value;
 		if(const auto *vel_intent = entities.try_get<component::VelocityIntent>(entity_id))
-			acc += (vel_intent->value - curr_velocity.value) / frame_time_f;  // what it takes to reach the `velocity` this frame
+			acc += (vel_intent->value - curr_velocity.value) / delta_time_f;  // what it takes to reach the `velocity` this frame
 		acc = cap(acc, params.max_acceleration);
 
 		entities.emplace_or_replace<component::Acceleration>(entity_id, component::Acceleration{ acc });
@@ -46,7 +46,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 	{
 		auto velocity = entities.get_or_emplace<component::Velocity>(entity_id);
 
-		velocity.value += acceleration.value * frame_time_f;
+		velocity.value += acceleration.value * delta_time_f;
 		velocity.value = cap(velocity.value, params.max_speed);
 
 		entities.replace<component::Velocity>(entity_id, velocity);
@@ -70,7 +70,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 			else
 			{
 				const auto angle = glm::angle(glm::inverse(current) * target);
-				const auto max_step = params.max_turn_rate * frame_time_f;
+				const auto max_step = params.max_turn_rate * delta_time_f;
 
 				transform.set_orientation(angle <= max_step? target: glm::slerp(current, target, max_step / angle));
 			}
@@ -79,7 +79,7 @@ void MovementSystem::update(entt::registry &entities, std::chrono::nanoseconds f
 
 		if(auto *velocity = entities.try_get<component::Velocity>(entity_id); velocity and velocity->value != glm::vec3(0))
 		{
-			transform.set_position(transform.position() + velocity->value * frame_time_f);
+			transform.set_position(transform.position() + velocity->value * delta_time_f);
 			transform_updated = true;
 		}
 

@@ -21,7 +21,7 @@ using namespace std::chrono;
 namespace RGL
 {
 CoreApp::CoreApp():
-	m_frame_time(0.0),
+	_delta_time(0.0),
 	_fps       (0),
 	_is_running(false)
 {
@@ -33,7 +33,7 @@ CoreApp::CoreApp():
 
 void CoreApp::init(unsigned int width, unsigned int height, const std::string & title, double framerate)
 {
-	m_frame_time = 1.0 / framerate;
+	_delta_time = 1.0 / framerate;
 
 	Window::createWindow(width, height, title);
 
@@ -182,11 +182,11 @@ int CoreApp::run_app()
 		frame_counter += passed_time;
 
 		// don't render until we've accumulated enough "frame time debt"  (as requested to init())
-		while(unprocessed_time > m_frame_time)
+		while(unprocessed_time > _delta_time)
 		{
 			should_render = true;
 
-			unprocessed_time -= m_frame_time;
+			unprocessed_time -= _delta_time;
 
 			if(Window::isCloseRequested())
 				_is_running = false;

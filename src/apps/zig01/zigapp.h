@@ -52,7 +52,7 @@ public:
 
     void init_app()                override;
     void input()                   override;
-	void update(std::chrono::nanoseconds frame_time) override;
+	void update(std::chrono::nanoseconds delta_time) override;
     void render()                  override;
     void render_gui()              override;
 

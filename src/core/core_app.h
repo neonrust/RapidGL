@@ -57,7 +57,7 @@ protected:
 	inline World &world() { return _world; };
 
 protected:
-	double   m_frame_time;
+	double   _delta_time;
 
 private:
 	int run_app();
